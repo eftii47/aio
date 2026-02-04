@@ -1,0 +1,425 @@
+<%- include('../partials/navbar') %>
+
+<div class="container-fluid py-4">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 col-lg-2">
+            <div class="card bg-dark">
+                <div class="card-body p-2">
+                    <div class="d-flex align-items-center mb-3 p-2">
+                        <% if (guild.icon) { %>
+                            <img src="https://cdn.discordapp.com/icons/<%= guild.id %>/<%= guild.icon %>.png" class="rounded-circle me-2" width="40" height="40">
+                        <% } else { %>
+                            <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center me-2" style="width: 40px; height: 40px;">
+                                <span><%= guild.name.charAt(0) %></span>
+                            </div>
+                        <% } %>
+                        <span class="text-truncate fw-bold"><%= guild.name %></span>
+                    </div>
+                    <hr class="my-2">
+                    <nav class="nav flex-column">
+                        <a class="nav-link" href="/dashboard/<%= guild.id %>"><i class="fas fa-home me-2"></i>Overview</a>
+                        <a class="nav-link" href="/dashboard/<%= guild.id %>/general"><i class="fas fa-cog me-2"></i>General</a>
+                        <a class="nav-link" href="/dashboard/<%= guild.id %>/welcome"><i class="fas fa-door-open me-2"></i>Welcome</a>
+                        <a class="nav-link" href="/dashboard/<%= guild.id %>/logging"><i class="fas fa-clipboard-list me-2"></i>Logging</a>
+                        <a class="nav-link" href="/dashboard/<%= guild.id %>/automod"><i class="fas fa-shield-alt me-2"></i>AutoMod</a>
+                        <a class="nav-link" href="/dashboard/<%= guild.id %>/autoresponder"><i class="fas fa-reply me-2"></i>Auto-Responder</a>
+                        <a class="nav-link active" href="/dashboard/<%= guild.id %>/autoreact"><i class="fas fa-smile me-2"></i>Auto-React</a>
+                        <a class="nav-link" href="/dashboard/<%= guild.id %>/tickets"><i class="fas fa-ticket-alt me-2"></i>Tickets</a>
+                        <a class="nav-link" href="/dashboard/<%= guild.id %>/music"><i class="fas fa-music me-2"></i>Music</a>
+                        <a class="nav-link" href="/dashboard/<%= guild.id %>/roles"><i class="fas fa-user-tag me-2"></i>Roles</a>
+                    </nav>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-md-9 col-lg-10">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-smile me-2"></i>Auto-React</h2>
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" id="autoreactEnabled" style="width: 3rem; height: 1.5rem;">
+                    <label class="form-check-label ms-2" for="autoreactEnabled">Enable Auto-React</label>
+                </div>
+            </div>
+
+            <!-- Info Card -->
+            <div class="alert alert-info mb-4">
+                <i class="fas fa-info-circle me-2"></i>
+                Auto-react automatically adds emoji reactions to messages containing specific trigger words. You can set up to 30 triggers with up to 5 emojis each.
+            </div>
+
+            <div class="row">
+                <!-- Add New Reaction -->
+                <div class="col-lg-5">
+                    <div class="card bg-dark mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-plus me-2"></i>Add Reaction</h5>
+                        </div>
+                        <div class="card-body">
+                            <form id="addReactionForm">
+                                <div class="mb-3">
+                                    <label class="form-label">Trigger Word/Phrase</label>
+                                    <input type="text" class="form-control" id="triggerInput" placeholder="e.g., nice" maxlength="100" required>
+                                    <div class="form-text">The word or phrase that triggers the reaction</div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">Emojis</label>
+                                    <div class="input-group">
+                                        <input type="text" class="form-control" id="emojiInput" placeholder="😀 or :custom_emoji:">
+                                        <button type="button" class="btn btn-outline-secondary" id="addEmojiBtn">
+                                            <i class="fas fa-plus"></i>
+                                        </button>
+                                    </div>
+                                    <div class="form-text">Add up to 5 emojis per trigger</div>
+                                    <div id="selectedEmojis" class="mt-2"></div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">Match Type</label>
+                                    <select class="form-select" id="matchTypeInput">
+                                        <option value="contains">Contains</option>
+                                        <option value="exact">Exact Match</option>
+                                        <option value="startswith">Starts With</option>
+                                        <option value="endswith">Ends With</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="row mb-3">
+                                    <div class="col-6">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="caseSensitive">
+                                            <label class="form-check-label" for="caseSensitive">Case Sensitive</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label small">Chance (%)</label>
+                                        <input type="number" class="form-control form-control-sm" id="chanceInput" min="1" max="100" value="100">
+                                    </div>
+                                </div>
+                                
+                                <button type="submit" class="btn btn-primary w-100">
+                                    <i class="fas fa-plus me-2"></i>Add Reaction
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    
+                    <!-- Quick Emojis -->
+                    <div class="card bg-dark">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-star me-2"></i>Quick Emojis</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-flex flex-wrap gap-2" id="quickEmojis">
+                                <button class="btn btn-outline-secondary btn-sm emoji-btn">👍</button>
+                                <button class="btn btn-outline-secondary btn-sm emoji-btn">👎</button>
+                                <button class="btn btn-outline-secondary btn-sm emoji-btn">❤️</button>
+                                <button class="btn btn-outline-secondary btn-sm emoji-btn">😂</button>
+                                <button class="btn btn-outline-secondary btn-sm emoji-btn">😮</button>
+                                <button class="btn btn-outline-secondary btn-sm emoji-btn">😢</button>
+                                <button class="btn btn-outline-secondary btn-sm emoji-btn">😡</button>
+                                <button class="btn btn-outline-secondary btn-sm emoji-btn">🎉</button>
+                                <button class="btn btn-outline-secondary btn-sm emoji-btn">🔥</button>
+                                <button class="btn btn-outline-secondary btn-sm emoji-btn">💯</button>
+                                <button class="btn btn-outline-secondary btn-sm emoji-btn">⭐</button>
+                                <button class="btn btn-outline-secondary btn-sm emoji-btn">✅</button>
+                                <button class="btn btn-outline-secondary btn-sm emoji-btn">❌</button>
+                                <button class="btn btn-outline-secondary btn-sm emoji-btn">🤔</button>
+                                <button class="btn btn-outline-secondary btn-sm emoji-btn">👀</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Reaction List -->
+                <div class="col-lg-7">
+                    <div class="card bg-dark">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0"><i class="fas fa-list me-2"></i>Reactions (<span id="reactionCount">0</span>/30)</h5>
+                            <button class="btn btn-outline-danger btn-sm" id="clearAllBtn" disabled>
+                                <i class="fas fa-trash me-1"></i>Clear All
+                            </button>
+                        </div>
+                        <div class="card-body" style="max-height: 600px; overflow-y: auto;">
+                            <div id="reactionList">
+                                <div class="text-center text-muted py-5" id="noReactions">
+                                    <i class="fas fa-smile fa-3x mb-3"></i>
+                                    <p>No auto-reactions configured</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Channel Settings -->
+            <div class="card bg-dark mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-cog me-2"></i>Channel Settings</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Allowed Channels (leave empty for all)</label>
+                                <select class="form-select" id="allowedChannels" multiple>
+                                    <% channels.filter(c => c.type === 0).forEach(channel => { %>
+                                        <option value="<%= channel.id %>"># <%= channel.name %></option>
+                                    <% }); %>
+                                </select>
+                                <div class="form-text">Auto-react will only work in these channels</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Ignored Channels</label>
+                                <select class="form-select" id="ignoredChannels" multiple>
+                                    <% channels.filter(c => c.type === 0).forEach(channel => { %>
+                                        <option value="<%= channel.id %>"># <%= channel.name %></option>
+                                    <% }); %>
+                                </select>
+                                <div class="form-text">Auto-react won't work in these channels</div>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="btn btn-success" id="saveSettings">
+                        <i class="fas fa-save me-2"></i>Save Settings
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('../partials/footer') %>
+
+<script>
+const guildId = '<%= guild.id %>';
+let reactions = [];
+let selectedEmojis = [];
+
+// Load reactions
+async function loadReactions() {
+    try {
+        const res = await fetch(`/api/guilds/${guildId}/autoreact`);
+        const data = await res.json();
+        
+        document.getElementById('autoreactEnabled').checked = data.enabled;
+        reactions = data.reactions || [];
+        
+        renderReactions();
+    } catch (err) {
+        console.error('Failed to load reactions:', err);
+    }
+}
+
+// Render reactions
+function renderReactions() {
+    const container = document.getElementById('reactionList');
+    const countSpan = document.getElementById('reactionCount');
+    const noReactions = document.getElementById('noReactions');
+    const clearBtn = document.getElementById('clearAllBtn');
+    
+    countSpan.textContent = reactions.length;
+    clearBtn.disabled = reactions.length === 0;
+    
+    if (reactions.length === 0) {
+        noReactions.style.display = 'block';
+        return;
+    }
+    
+    noReactions.style.display = 'none';
+    container.innerHTML = reactions.map((r, i) => `
+        <div class="card bg-secondary mb-2">
+            <div class="card-body py-2 px-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div class="flex-grow-1">
+                        <div class="d-flex align-items-center mb-1">
+                            <span class="badge bg-primary me-2">${r.matchType || 'contains'}</span>
+                            <strong class="text-info">"${escapeHtml(r.trigger)}"</strong>
+                            ${r.caseSensitive ? '<span class="badge bg-warning ms-2">Aa</span>' : ''}
+                            ${r.chance < 100 ? `<span class="badge bg-success ms-2">${r.chance}%</span>` : ''}
+                        </div>
+                        <div class="fs-4">${r.emojis.join(' ')}</div>
+                    </div>
+                    <button class="btn btn-danger btn-sm ms-2" onclick="deleteReaction('${r._id || i}')">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+
+// Escape HTML
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+// Add emoji to selection
+function addEmoji(emoji) {
+    if (selectedEmojis.length >= 5) {
+        alert('Maximum 5 emojis per trigger!');
+        return;
+    }
+    
+    if (selectedEmojis.includes(emoji)) {
+        return;
+    }
+    
+    selectedEmojis.push(emoji);
+    renderSelectedEmojis();
+}
+
+// Render selected emojis
+function renderSelectedEmojis() {
+    const container = document.getElementById('selectedEmojis');
+    container.innerHTML = selectedEmojis.map((emoji, i) => `
+        <span class="badge bg-primary me-1 mb-1" style="font-size: 1.2rem;">
+            ${emoji}
+            <button type="button" class="btn-close btn-close-white ms-1" style="font-size: 0.6rem;" onclick="removeEmoji(${i})"></button>
+        </span>
+    `).join('');
+}
+
+// Remove emoji from selection
+function removeEmoji(index) {
+    selectedEmojis.splice(index, 1);
+    renderSelectedEmojis();
+}
+
+// Add emoji button
+document.getElementById('addEmojiBtn').addEventListener('click', function() {
+    const emoji = document.getElementById('emojiInput').value.trim();
+    if (emoji) {
+        addEmoji(emoji);
+        document.getElementById('emojiInput').value = '';
+    }
+});
+
+// Quick emoji buttons
+document.querySelectorAll('.emoji-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        addEmoji(this.textContent);
+    });
+});
+
+// Add reaction form
+document.getElementById('addReactionForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    if (reactions.length >= 30) {
+        alert('Maximum 30 reactions reached!');
+        return;
+    }
+    
+    const trigger = document.getElementById('triggerInput').value.trim();
+    
+    if (!trigger || selectedEmojis.length === 0) {
+        alert('Please provide a trigger and at least one emoji.');
+        return;
+    }
+    
+    const matchType = document.getElementById('matchTypeInput').value;
+    const caseSensitive = document.getElementById('caseSensitive').checked;
+    const chance = parseInt(document.getElementById('chanceInput').value) || 100;
+    
+    try {
+        const res = await fetch(`/api/guilds/${guildId}/autoreact`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ trigger, emojis: selectedEmojis, matchType, caseSensitive, chance })
+        });
+        
+        if (res.ok) {
+            document.getElementById('triggerInput').value = '';
+            document.getElementById('chanceInput').value = '100';
+            selectedEmojis = [];
+            renderSelectedEmojis();
+            loadReactions();
+        } else {
+            const data = await res.json();
+            alert(data.error || 'Failed to add reaction');
+        }
+    } catch (err) {
+        alert('Failed to add reaction');
+    }
+});
+
+// Delete reaction
+async function deleteReaction(id) {
+    if (!confirm('Delete this reaction?')) return;
+    
+    try {
+        const res = await fetch(`/api/guilds/${guildId}/autoreact/${id}`, {
+            method: 'DELETE'
+        });
+        
+        if (res.ok) {
+            loadReactions();
+        }
+    } catch (err) {
+        alert('Failed to delete reaction');
+    }
+}
+
+// Clear all
+document.getElementById('clearAllBtn').addEventListener('click', async function() {
+    if (!confirm('Are you sure you want to delete ALL reactions?')) return;
+    
+    try {
+        const res = await fetch(`/api/guilds/${guildId}/autoreact/clear`, {
+            method: 'DELETE'
+        });
+        
+        if (res.ok) {
+            loadReactions();
+        }
+    } catch (err) {
+        alert('Failed to clear reactions');
+    }
+});
+
+// Toggle enabled
+document.getElementById('autoreactEnabled').addEventListener('change', async function() {
+    try {
+        await fetch(`/api/guilds/${guildId}/autoreact/toggle`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ enabled: this.checked })
+        });
+    } catch (err) {
+        alert('Failed to toggle auto-react');
+        this.checked = !this.checked;
+    }
+});
+
+// Save settings
+document.getElementById('saveSettings').addEventListener('click', async function() {
+    const settings = {
+        allowedChannels: Array.from(document.getElementById('allowedChannels').selectedOptions).map(o => o.value),
+        ignoredChannels: Array.from(document.getElementById('ignoredChannels').selectedOptions).map(o => o.value)
+    };
+    
+    try {
+        const res = await fetch(`/api/guilds/${guildId}/autoreact/settings`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(settings)
+        });
+        
+        if (res.ok) {
+            alert('Settings saved!');
+        }
+    } catch (err) {
+        alert('Failed to save settings');
+    }
+});
+
+// Initialize
+loadReactions();
+</script>

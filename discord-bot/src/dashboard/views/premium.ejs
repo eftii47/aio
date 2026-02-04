@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium - <%= client.user.username %></title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #5865F2;
+            --secondary: #4752C4;
+            --dark: #23272A;
+            --darker: #2C2F33;
+            --light: #99AAB5;
+            --gold: #FFD700;
+        }
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            color: #fff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .navbar {
+            background: rgba(35, 39, 42, 0.95) !important;
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .card {
+            background: rgba(44, 47, 51, 0.7);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 16px;
+            backdrop-filter: blur(10px);
+        }
+        .hero-section {
+            padding: 100px 0;
+            text-align: center;
+        }
+        .premium-badge {
+            background: linear-gradient(135deg, var(--gold), #FFA500);
+            color: #000;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .pricing-card {
+            transition: transform 0.3s ease;
+        }
+        .pricing-card:hover {
+            transform: translateY(-10px);
+        }
+        .pricing-card.featured {
+            border: 2px solid var(--gold);
+            position: relative;
+        }
+        .pricing-card.featured::before {
+            content: 'MOST POPULAR';
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, var(--gold), #FFA500);
+            color: #000;
+            padding: 4px 16px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 700;
+        }
+        .price {
+            font-size: 3rem;
+            font-weight: 700;
+        }
+        .price span {
+            font-size: 1rem;
+            color: var(--light);
+        }
+        .feature-list {
+            list-style: none;
+            padding: 0;
+        }
+        .feature-list li {
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .feature-list li:last-child {
+            border-bottom: none;
+        }
+        .feature-list li i {
+            margin-right: 10px;
+        }
+        .feature-list .included {
+            color: #4caf50;
+        }
+        .feature-list .excluded {
+            color: var(--light);
+            text-decoration: line-through;
+        }
+        .btn-premium {
+            background: linear-gradient(135deg, var(--gold), #FFA500);
+            color: #000;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 30px;
+            font-weight: 600;
+        }
+        .btn-premium:hover {
+            background: linear-gradient(135deg, #FFA500, var(--gold));
+            color: #000;
+        }
+        .btn-outline-light {
+            border-radius: 8px;
+            padding: 12px 30px;
+        }
+        .avatar-sm {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+        }
+        .dropdown-menu {
+            background: var(--darker);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .dropdown-item {
+            color: #fff;
+        }
+        .dropdown-item:hover {
+            background: var(--primary);
+        }
+        footer {
+            background: rgba(35, 39, 42, 0.9);
+            border-top: 1px solid rgba(255,255,255,0.1);
+            padding: 2rem 0;
+        }
+    </style>
+</head>
+<body>
+    <%- include('partials/navbar') %>
+    
+    <div class="hero-section">
+        <div class="container">
+            <span class="premium-badge mb-3 d-inline-block">
+                <i class="bi bi-star-fill me-1"></i> PREMIUM
+            </span>
+            <h1 class="display-4 fw-bold">Unlock Premium Features</h1>
+            <p class="lead text-muted">Take your server to the next level with premium features</p>
+        </div>
+    </div>
+    
+    <div class="container pb-5">
+        <div class="row justify-content-center">
+            <div class="col-md-4 mb-4">
+                <div class="card pricing-card h-100 p-4">
+                    <div class="card-body text-center">
+                        <h4 class="text-muted">Free</h4>
+                        <div class="price my-4">$0<span>/forever</span></div>
+                        <ul class="feature-list text-start">
+                            <li><i class="bi bi-check-circle-fill included"></i> Basic Moderation</li>
+                            <li><i class="bi bi-check-circle-fill included"></i> Music Player</li>
+                            <li><i class="bi bi-check-circle-fill included"></i> Welcome Messages</li>
+                            <li><i class="bi bi-check-circle-fill included"></i> Basic Giveaways</li>
+                            <li><i class="bi bi-check-circle-fill included"></i> Auto-Moderation</li>
+                            <li><i class="bi bi-x-circle excluded"></i> Audio Filters</li>
+                            <li><i class="bi bi-x-circle excluded"></i> 24/7 Music Mode</li>
+                            <li><i class="bi bi-x-circle excluded"></i> Custom Embeds</li>
+                            <li><i class="bi bi-x-circle excluded"></i> Priority Support</li>
+                        </ul>
+                        <a href="/invite" class="btn btn-outline-light w-100 mt-4">Get Started</a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4 mb-4">
+                <div class="card pricing-card featured h-100 p-4">
+                    <div class="card-body text-center">
+                        <h4 class="text-warning">Premium</h4>
+                        <div class="price my-4">$4.99<span>/month</span></div>
+                        <ul class="feature-list text-start">
+                            <li><i class="bi bi-check-circle-fill included"></i> All Free Features</li>
+                            <li><i class="bi bi-check-circle-fill included"></i> Audio Filters (bass, nightcore, etc.)</li>
+                            <li><i class="bi bi-check-circle-fill included"></i> 24/7 Music Mode</li>
+                            <li><i class="bi bi-check-circle-fill included"></i> Higher Volume Limit (200%)</li>
+                            <li><i class="bi bi-check-circle-fill included"></i> Longer Queues (500 songs)</li>
+                            <li><i class="bi bi-check-circle-fill included"></i> Advanced Giveaway Options</li>
+                            <li><i class="bi bi-check-circle-fill included"></i> Custom Embeds</li>
+                            <li><i class="bi bi-check-circle-fill included"></i> Priority Support</li>
+                            <li><i class="bi bi-check-circle-fill included"></i> No Command Cooldowns</li>
+                        </ul>
+                        <a href="#" class="btn btn-premium w-100 mt-4">Upgrade Now</a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4 mb-4">
+                <div class="card pricing-card h-100 p-4">
+                    <div class="card-body text-center">
+                        <h4 class="text-info">Lifetime</h4>
+                        <div class="price my-4">$29.99<span>/once</span></div>
+                        <ul class="feature-list text-start">
+                            <li><i class="bi bi-check-circle-fill included"></i> All Premium Features</li>
+                            <li><i class="bi bi-check-circle-fill included"></i> Lifetime Access</li>
+                            <li><i class="bi bi-check-circle-fill included"></i> No Recurring Payments</li>
+                            <li><i class="bi bi-check-circle-fill included"></i> Future Updates Included</li>
+                            <li><i class="bi bi-check-circle-fill included"></i> Early Access to New Features</li>
+                            <li><i class="bi bi-check-circle-fill included"></i> Exclusive Lifetime Badge</li>
+                            <li><i class="bi bi-check-circle-fill included"></i> Direct Support Line</li>
+                            <li><i class="bi bi-check-circle-fill included"></i> Feature Request Priority</li>
+                            <li><i class="bi bi-check-circle-fill included"></i> Beta Testing Access</li>
+                        </ul>
+                        <a href="#" class="btn btn-outline-info w-100 mt-4">Get Lifetime</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="py-5" style="background: rgba(0,0,0,0.2);">
+        <div class="container">
+            <h2 class="text-center mb-5">Premium Features in Detail</h2>
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100 p-4">
+                        <i class="bi bi-soundwave text-warning" style="font-size: 2.5rem;"></i>
+                        <h5 class="mt-3">Audio Filters</h5>
+                        <p class="text-muted">Apply various audio filters to your music including bass boost, nightcore, vaporwave, 8D, tremolo, and more.</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100 p-4">
+                        <i class="bi bi-clock text-warning" style="font-size: 2.5rem;"></i>
+                        <h5 class="mt-3">24/7 Music Mode</h5>
+                        <p class="text-muted">Keep the music playing even when no one is in the voice channel. Perfect for radio stations and chill servers.</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100 p-4">
+                        <i class="bi bi-volume-up text-warning" style="font-size: 2.5rem;"></i>
+                        <h5 class="mt-3">Higher Volume</h5>
+                        <p class="text-muted">Boost your volume up to 200% for those who like it loud. Non-premium servers are limited to 100%.</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100 p-4">
+                        <i class="bi bi-list-ol text-warning" style="font-size: 2.5rem;"></i>
+                        <h5 class="mt-3">Extended Queue</h5>
+                        <p class="text-muted">Queue up to 500 songs instead of the standard 100. Perfect for long listening sessions.</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100 p-4">
+                        <i class="bi bi-brush text-warning" style="font-size: 2.5rem;"></i>
+                        <h5 class="mt-3">Custom Embeds</h5>
+                        <p class="text-muted">Customize the look of bot embeds with custom colors, images, and footers to match your server's theme.</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100 p-4">
+                        <i class="bi bi-lightning text-warning" style="font-size: 2.5rem;"></i>
+                        <h5 class="mt-3">No Cooldowns</h5>
+                        <p class="text-muted">Skip the wait time between commands. Use commands as fast as you can type them.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="py-5">
+        <div class="container">
+            <h2 class="text-center mb-5">Frequently Asked Questions</h2>
+            <div class="row justify-content-center">
+                <div class="col-md-8">
+                    <div class="accordion" id="faqAccordion">
+                        <div class="accordion-item" style="background: rgba(44, 47, 51, 0.7); border: 1px solid rgba(255,255,255,0.1);">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq1" style="background: transparent; color: #fff;">
+                                    How do I activate premium?
+                                </button>
+                            </h2>
+                            <div id="faq1" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                                <div class="accordion-body text-muted">
+                                    After purchasing premium, you'll receive a premium code. Use the <code>,,premium activate &lt;code&gt;</code> command in your server to activate it.
+                                </div>
+                            </div>
+                        </div>
+                        <div class="accordion-item" style="background: rgba(44, 47, 51, 0.7); border: 1px solid rgba(255,255,255,0.1);">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2" style="background: transparent; color: #fff;">
+                                    Can I transfer premium to another server?
+                                </button>
+                            </h2>
+                            <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                                <div class="accordion-body text-muted">
+                                    Yes! Use the <code>,,premium transfer</code> command to move your premium subscription to a different server. Note: You can only transfer once per month.
+                                </div>
+                            </div>
+                        </div>
+                        <div class="accordion-item" style="background: rgba(44, 47, 51, 0.7); border: 1px solid rgba(255,255,255,0.1);">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3" style="background: transparent; color: #fff;">
+                                    What payment methods do you accept?
+                                </button>
+                            </h2>
+                            <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                                <div class="accordion-body text-muted">
+                                    We accept PayPal, all major credit cards, and cryptocurrency. Contact support for other payment options.
+                                </div>
+                            </div>
+                        </div>
+                        <div class="accordion-item" style="background: rgba(44, 47, 51, 0.7); border: 1px solid rgba(255,255,255,0.1);">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq4" style="background: transparent; color: #fff;">
+                                    Is there a refund policy?
+                                </button>
+                            </h2>
+                            <div id="faq4" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                                <div class="accordion-body text-muted">
+                                    We offer a 7-day money-back guarantee if you're not satisfied with premium features. Contact support to request a refund.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <%- include('partials/footer') %>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

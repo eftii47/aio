@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Commands - <%= client.user.username %></title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #5865F2;
+            --secondary: #4752C4;
+            --dark: #23272A;
+            --darker: #2C2F33;
+            --light: #99AAB5;
+        }
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            color: #fff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .navbar {
+            background: rgba(35, 39, 42, 0.95) !important;
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .card {
+            background: rgba(44, 47, 51, 0.7);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 16px;
+            backdrop-filter: blur(10px);
+        }
+        .category-btn {
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.1);
+            color: var(--light);
+            border-radius: 20px;
+            padding: 8px 20px;
+            margin: 5px;
+            transition: all 0.3s ease;
+        }
+        .category-btn:hover, .category-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #fff;
+        }
+        .command-card {
+            transition: all 0.3s ease;
+        }
+        .command-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+        .command-name {
+            color: var(--primary);
+            font-weight: 600;
+        }
+        .badge-alias {
+            background: rgba(88, 101, 242, 0.2);
+            color: var(--primary);
+            font-size: 0.75rem;
+        }
+        .search-box {
+            background: rgba(0,0,0,0.2);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            color: #fff;
+        }
+        .search-box:focus {
+            background: rgba(0,0,0,0.3);
+            border-color: var(--primary);
+            box-shadow: none;
+            color: #fff;
+        }
+        .avatar-sm {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+        }
+        .dropdown-menu {
+            background: var(--darker);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .dropdown-item {
+            color: #fff;
+        }
+        .dropdown-item:hover {
+            background: var(--primary);
+            color: #fff;
+        }
+        footer {
+            background: rgba(35, 39, 42, 0.9);
+            border-top: 1px solid rgba(255,255,255,0.1);
+            padding: 2rem 0;
+            margin-top: 3rem;
+        }
+    </style>
+</head>
+<body>
+    <%- include('partials/navbar') %>
+    
+    <div class="container py-5">
+        <div class="text-center mb-5">
+            <h1>Bot Commands</h1>
+            <p class="text-muted">All available commands organized by category</p>
+        </div>
+        
+        <div class="d-flex justify-content-center mb-4">
+            <input type="text" class="form-control search-box" placeholder="Search commands..." id="searchCommands" style="max-width: 400px;">
+        </div>
+        
+        <div class="text-center mb-4" id="categoryFilters">
+            <button class="category-btn active" data-category="all">All</button>
+            <% Object.keys(categories).forEach(category => { %>
+            <button class="category-btn" data-category="<%= category %>"><%= category.charAt(0).toUpperCase() + category.slice(1) %></button>
+            <% }); %>
+        </div>
+        
+        <div id="commandsContainer">
+            <% Object.entries(categories).forEach(([category, commands]) => { %>
+            <div class="category-section mb-4" data-category="<%= category %>">
+                <h4 class="mb-3"><i class="bi bi-folder me-2"></i><%= category.charAt(0).toUpperCase() + category.slice(1) %></h4>
+                <div class="row g-3">
+                    <% commands.forEach(cmd => { %>
+                    <div class="col-md-6 col-lg-4 command-item" data-name="<%= cmd.name %>" data-category="<%= category %>">
+                        <div class="card command-card p-3 h-100">
+                            <div class="command-name mb-2">,,<%= cmd.name %></div>
+                            <p class="text-muted small mb-2"><%= cmd.description || 'No description' %></p>
+                            <% if (cmd.usage) { %>
+                            <code class="small">,,<%= cmd.name %> <%= cmd.usage %></code>
+                            <% } %>
+                            <% if (cmd.aliases && cmd.aliases.length > 0) { %>
+                            <div class="mt-2">
+                                <% cmd.aliases.forEach(alias => { %>
+                                <span class="badge badge-alias me-1"><%= alias %></span>
+                                <% }); %>
+                            </div>
+                            <% } %>
+                        </div>
+                    </div>
+                    <% }); %>
+                </div>
+            </div>
+            <% }); %>
+        </div>
+    </div>
+    
+    <%- include('partials/footer') %>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Category filter
+        document.querySelectorAll('.category-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                
+                const category = this.dataset.category;
+                document.querySelectorAll('.category-section').forEach(section => {
+                    section.style.display = (category === 'all' || section.dataset.category === category) ? '' : 'none';
+                });
+            });
+        });
+        
+        // Search
+        document.getElementById('searchCommands').addEventListener('input', function(e) {
+            const search = e.target.value.toLowerCase();
+            document.querySelectorAll('.command-item').forEach(item => {
+                const name = item.dataset.name.toLowerCase();
+                item.style.display = name.includes(search) ? '' : 'none';
+            });
+            
+            // Show all categories when searching
+            if (search) {
+                document.querySelectorAll('.category-section').forEach(section => {
+                    section.style.display = '';
+                });
+            }
+        });
+    </script>
+</body>
+</html>

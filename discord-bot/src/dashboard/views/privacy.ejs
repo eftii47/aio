@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Privacy Policy - <%= client.user.username %></title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #5865F2;
+            --secondary: #4752C4;
+            --dark: #23272A;
+            --darker: #2C2F33;
+            --light: #99AAB5;
+        }
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            color: #fff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .navbar {
+            background: rgba(35, 39, 42, 0.95) !important;
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .card {
+            background: rgba(44, 47, 51, 0.7);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 16px;
+            backdrop-filter: blur(10px);
+        }
+        .legal-content h2 {
+            color: var(--primary);
+            margin-top: 2rem;
+        }
+        .legal-content h3 {
+            color: #fff;
+            font-size: 1.1rem;
+            margin-top: 1.5rem;
+        }
+        .legal-content p, .legal-content li {
+            color: var(--light);
+            line-height: 1.8;
+        }
+        .avatar-sm {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+        }
+        .dropdown-menu {
+            background: var(--darker);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .dropdown-item {
+            color: #fff;
+        }
+        .dropdown-item:hover {
+            background: var(--primary);
+        }
+        footer {
+            background: rgba(35, 39, 42, 0.9);
+            border-top: 1px solid rgba(255,255,255,0.1);
+            padding: 2rem 0;
+        }
+        .data-table {
+            background: rgba(0,0,0,0.2);
+            border-radius: 8px;
+        }
+        .data-table th {
+            color: var(--primary);
+        }
+        .data-table td {
+            color: var(--light);
+        }
+    </style>
+</head>
+<body>
+    <%- include('partials/navbar') %>
+    
+    <div class="container py-5">
+        <div class="card p-5">
+            <h1 class="text-center mb-4">Privacy Policy</h1>
+            <p class="text-center text-muted mb-5">Last updated: <%= new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) %></p>
+            
+            <div class="legal-content">
+                <h2>1. Introduction</h2>
+                <p>This Privacy Policy describes how <%= client.user.username %> ("we", "us", or "the bot") collects, uses, and protects your information when you use our Discord bot and related services.</p>
+                <p>We are committed to protecting your privacy and handling your data transparently. By using our services, you consent to the practices described in this policy.</p>
+                
+                <h2>2. Information We Collect</h2>
+                
+                <h3>2.1 Server Data</h3>
+                <p>When you add the bot to your server, we collect:</p>
+                <ul>
+                    <li><strong>Server ID:</strong> To identify your server and store its configuration</li>
+                    <li><strong>Server settings:</strong> Prefix, enabled features, configured channels, roles, etc.</li>
+                    <li><strong>Moderation data:</strong> Warnings, mutes, bans, and moderation logs</li>
+                </ul>
+                
+                <h3>2.2 User Data</h3>
+                <p>We collect the following user information:</p>
+                <ul>
+                    <li><strong>User ID:</strong> For features like moderation, AFK status, and user preferences</li>
+                    <li><strong>Usernames:</strong> For display purposes in logs and transcripts</li>
+                    <li><strong>Message content:</strong> Only when required for features like auto-moderation (not stored permanently)</li>
+                </ul>
+                
+                <h3>2.3 Dashboard Data</h3>
+                <p>When you log in to our dashboard:</p>
+                <ul>
+                    <li><strong>Discord OAuth data:</strong> User ID, username, avatar, and server list</li>
+                    <li><strong>Session data:</strong> To keep you logged in</li>
+                </ul>
+                
+                <h2>3. Data We Store</h2>
+                <table class="table data-table mt-3">
+                    <thead>
+                        <tr>
+                            <th>Data Type</th>
+                            <th>Purpose</th>
+                            <th>Retention</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Server Configuration</td>
+                            <td>Bot settings and features</td>
+                            <td>Until bot is removed</td>
+                        </tr>
+                        <tr>
+                            <td>Moderation Logs</td>
+                            <td>Track warnings, mutes, bans</td>
+                            <td>Until manually deleted</td>
+                        </tr>
+                        <tr>
+                            <td>Ticket Transcripts</td>
+                            <td>Support ticket records</td>
+                            <td>Until manually deleted</td>
+                        </tr>
+                        <tr>
+                            <td>Giveaway Data</td>
+                            <td>Giveaway entries</td>
+                            <td>Until giveaway ends</td>
+                        </tr>
+                        <tr>
+                            <td>User Preferences</td>
+                            <td>AFK status, settings</td>
+                            <td>Until manually cleared</td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <h2>4. How We Use Your Data</h2>
+                <p>We use collected data to:</p>
+                <ul>
+                    <li>Provide and maintain bot functionality</li>
+                    <li>Store server configurations and user preferences</li>
+                    <li>Enforce moderation actions</li>
+                    <li>Improve our services based on usage patterns</li>
+                    <li>Respond to support requests</li>
+                    <li>Prevent abuse and enforce our Terms of Service</li>
+                </ul>
+                
+                <h2>5. Data Sharing</h2>
+                <p>We do not sell, trade, or transfer your data to third parties. We may share data only in the following circumstances:</p>
+                <ul>
+                    <li><strong>Service providers:</strong> Hosting providers that help us operate the bot (they are bound by confidentiality)</li>
+                    <li><strong>Legal requirements:</strong> If required by law or to protect our rights</li>
+                    <li><strong>Safety concerns:</strong> To prevent harm or illegal activity</li>
+                </ul>
+                
+                <h2>6. Data Security</h2>
+                <p>We implement appropriate security measures to protect your data:</p>
+                <ul>
+                    <li>Encrypted connections (HTTPS/TLS)</li>
+                    <li>Secure database access controls</li>
+                    <li>Regular security reviews</li>
+                    <li>Limited staff access to data</li>
+                </ul>
+                <p>However, no method of transmission over the Internet is 100% secure. We cannot guarantee absolute security.</p>
+                
+                <h2>7. Your Rights</h2>
+                <p>You have the right to:</p>
+                <ul>
+                    <li><strong>Access:</strong> Request a copy of your data</li>
+                    <li><strong>Deletion:</strong> Request deletion of your data</li>
+                    <li><strong>Correction:</strong> Request correction of inaccurate data</li>
+                    <li><strong>Opt-out:</strong> Remove the bot from your server to stop data collection</li>
+                </ul>
+                <p>To exercise these rights, contact us through our <a href="/support" class="text-primary">support server</a>.</p>
+                
+                <h2>8. Data Deletion</h2>
+                <p>You can request data deletion by:</p>
+                <ul>
+                    <li>Removing the bot from your server (automatic cleanup after 30 days)</li>
+                    <li>Using the <code>,,settings delete</code> command</li>
+                    <li>Contacting support for manual deletion</li>
+                </ul>
+                
+                <h2>9. Children's Privacy</h2>
+                <p>Our services are not intended for users under 13 years old (or the minimum age required in your country to use Discord). We do not knowingly collect data from children under these ages.</p>
+                
+                <h2>10. Changes to This Policy</h2>
+                <p>We may update this Privacy Policy periodically. We will notify users of significant changes through our support server or bot announcements. Continued use of our services after changes constitutes acceptance of the updated policy.</p>
+                
+                <h2>11. Contact Us</h2>
+                <p>If you have questions about this Privacy Policy or your data, please contact us:</p>
+                <ul>
+                    <li>Through our <a href="/support" class="text-primary">Support Server</a></li>
+                    <li>Via the <code>,,feedback</code> command</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+    <%- include('partials/footer') %>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

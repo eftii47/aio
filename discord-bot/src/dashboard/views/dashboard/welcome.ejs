@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome Settings - <%= guild.name %></title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #5865F2;
+            --secondary: #4752C4;
+            --dark: #23272A;
+            --darker: #2C2F33;
+            --light: #99AAB5;
+        }
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            color: #fff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .navbar {
+            background: rgba(35, 39, 42, 0.95) !important;
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .sidebar {
+            background: rgba(44, 47, 51, 0.7);
+            border-radius: 16px;
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 20px;
+        }
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            color: var(--light);
+            text-decoration: none;
+            border-radius: 8px;
+            margin: 4px 8px;
+            transition: all 0.2s;
+        }
+        .sidebar-link:hover, .sidebar-link.active {
+            background: var(--primary);
+            color: #fff;
+        }
+        .sidebar-link i {
+            margin-right: 12px;
+            font-size: 1.2rem;
+        }
+        .card {
+            background: rgba(44, 47, 51, 0.7);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 16px;
+            backdrop-filter: blur(10px);
+        }
+        .form-control, .form-select {
+            background: rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: #fff;
+            border-radius: 8px;
+        }
+        .form-control:focus, .form-select:focus {
+            background: rgba(0,0,0,0.4);
+            border-color: var(--primary);
+            color: #fff;
+            box-shadow: 0 0 0 0.25rem rgba(88, 101, 242, 0.25);
+        }
+        .form-select option {
+            background: var(--darker);
+        }
+        .form-check-input {
+            background-color: rgba(0,0,0,0.3);
+            border-color: rgba(255,255,255,0.2);
+        }
+        .form-check-input:checked {
+            background-color: var(--primary);
+            border-color: var(--primary);
+        }
+        .btn-primary {
+            background: var(--primary);
+            border: none;
+            border-radius: 8px;
+        }
+        .btn-primary:hover {
+            background: var(--secondary);
+        }
+        .avatar-sm {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+        }
+        .dropdown-menu {
+            background: var(--darker);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .dropdown-item {
+            color: #fff;
+        }
+        .dropdown-item:hover {
+            background: var(--primary);
+        }
+        .preview-embed {
+            background: #2f3136;
+            border-left: 4px solid var(--primary);
+            border-radius: 4px;
+            padding: 16px;
+            margin-top: 20px;
+        }
+        .preview-embed .embed-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        .preview-embed .embed-description {
+            color: var(--light);
+            margin-top: 8px;
+        }
+        .variable-tag {
+            background: rgba(88, 101, 242, 0.2);
+            color: var(--primary);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+        .variable-tag:hover {
+            background: rgba(88, 101, 242, 0.4);
+        }
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+        }
+    </style>
+</head>
+<body>
+    <%- include('../partials/navbar') %>
+    
+    <div class="container-fluid py-4">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-3 col-lg-2">
+                <div class="sidebar py-3">
+                    <div class="px-3 mb-3">
+                        <h6 class="text-muted text-uppercase small">Server Settings</h6>
+                    </div>
+                    <a href="/dashboard/<%= guild.id %>" class="sidebar-link">
+                        <i class="bi bi-house"></i> Overview
+                    </a>
+                    <a href="/dashboard/<%= guild.id %>/general" class="sidebar-link">
+                        <i class="bi bi-gear"></i> General
+                    </a>
+                    <a href="/dashboard/<%= guild.id %>/welcome" class="sidebar-link active">
+                        <i class="bi bi-door-open"></i> Welcome
+                    </a>
+                    <a href="/dashboard/<%= guild.id %>/logging" class="sidebar-link">
+                        <i class="bi bi-journal-text"></i> Logging
+                    </a>
+                    <a href="/dashboard/<%= guild.id %>/automod" class="sidebar-link">
+                        <i class="bi bi-shield-check"></i> Auto-Mod
+                    </a>
+                    <a href="/dashboard/<%= guild.id %>/tickets" class="sidebar-link">
+                        <i class="bi bi-ticket"></i> Tickets
+                    </a>
+                    <a href="/dashboard/<%= guild.id %>/music" class="sidebar-link">
+                        <i class="bi bi-music-note"></i> Music
+                    </a>
+                    <a href="/dashboard/<%= guild.id %>/roles" class="sidebar-link">
+                        <i class="bi bi-person-badge"></i> Roles
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Main Content -->
+            <div class="col-md-9 col-lg-10">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h2><i class="bi bi-door-open me-2"></i>Welcome Settings</h2>
+                        <p class="text-muted mb-0">Configure welcome and goodbye messages for <%= guild.name %></p>
+                    </div>
+                    <a href="/dashboard/<%= guild.id %>" class="btn btn-outline-light">
+                        <i class="bi bi-arrow-left me-2"></i>Back
+                    </a>
+                </div>
+                
+                <!-- Welcome Message Settings -->
+                <div class="card p-4 mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="mb-0"><i class="bi bi-hand-wave me-2 text-success"></i>Welcome Message</h5>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="welcomeEnabled" <%= settings?.welcome?.enabled ? 'checked' : '' %>>
+                            <label class="form-check-label" for="welcomeEnabled">Enable</label>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Welcome Channel</label>
+                            <select class="form-select" id="welcomeChannel">
+                                <option value="">Select a channel</option>
+                                <% guild.channels.filter(c => c.type === 0).forEach(channel => { %>
+                                    <option value="<%= channel.id %>" <%= settings?.welcome?.channelId === channel.id ? 'selected' : '' %>>#<%= channel.name %></option>
+                                <% }); %>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Embed Color</label>
+                            <input type="color" class="form-control form-control-color w-100" id="welcomeColor" value="<%= settings?.welcome?.embedColor || '#5865F2' %>">
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Welcome Title</label>
+                        <input type="text" class="form-control" id="welcomeTitle" value="<%= settings?.welcome?.title || 'Welcome to {server}!' %>" placeholder="Welcome to {server}!">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Welcome Message</label>
+                        <textarea class="form-control" id="welcomeMessage" rows="4" placeholder="Hey {user}, welcome to {server}! You are member #{memberCount}."><%= settings?.welcome?.message || 'Hey {user}, welcome to **{server}**! You are member **#{memberCount}**.' %></textarea>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Variables</label>
+                        <div class="d-flex flex-wrap gap-2">
+                            <span class="variable-tag" onclick="insertVariable('welcomeMessage', '{user}')">{user}</span>
+                            <span class="variable-tag" onclick="insertVariable('welcomeMessage', '{username}')">{username}</span>
+                            <span class="variable-tag" onclick="insertVariable('welcomeMessage', '{server}')">{server}</span>
+                            <span class="variable-tag" onclick="insertVariable('welcomeMessage', '{memberCount}')">{memberCount}</span>
+                            <span class="variable-tag" onclick="insertVariable('welcomeMessage', '{userId}')">{userId}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Thumbnail</label>
+                            <select class="form-select" id="welcomeThumbnail">
+                                <option value="user" <%= settings?.welcome?.thumbnail === 'user' ? 'selected' : '' %>>User Avatar</option>
+                                <option value="server" <%= settings?.welcome?.thumbnail === 'server' ? 'selected' : '' %>>Server Icon</option>
+                                <option value="none" <%= settings?.welcome?.thumbnail === 'none' ? 'selected' : '' %>>None</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Image URL (optional)</label>
+                            <input type="url" class="form-control" id="welcomeImage" value="<%= settings?.welcome?.image || '' %>" placeholder="https://example.com/image.png">
+                        </div>
+                    </div>
+                    
+                    <!-- Preview -->
+                    <div class="preview-embed">
+                        <div class="embed-title" id="previewWelcomeTitle">Welcome to Server Name!</div>
+                        <div class="embed-description" id="previewWelcomeMessage">Hey @User, welcome to **Server Name**! You are member **#100**.</div>
+                    </div>
+                </div>
+                
+                <!-- Goodbye Message Settings -->
+                <div class="card p-4 mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="mb-0"><i class="bi bi-door-closed me-2 text-danger"></i>Goodbye Message</h5>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="leaveEnabled" <%= settings?.leave?.enabled ? 'checked' : '' %>>
+                            <label class="form-check-label" for="leaveEnabled">Enable</label>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Goodbye Channel</label>
+                            <select class="form-select" id="leaveChannel">
+                                <option value="">Select a channel</option>
+                                <% guild.channels.filter(c => c.type === 0).forEach(channel => { %>
+                                    <option value="<%= channel.id %>" <%= settings?.leave?.channelId === channel.id ? 'selected' : '' %>>#<%= channel.name %></option>
+                                <% }); %>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Embed Color</label>
+                            <input type="color" class="form-control form-control-color w-100" id="leaveColor" value="<%= settings?.leave?.embedColor || '#ED4245' %>">
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Goodbye Title</label>
+                        <input type="text" class="form-control" id="leaveTitle" value="<%= settings?.leave?.title || 'Goodbye!' %>" placeholder="Goodbye!">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Goodbye Message</label>
+                        <textarea class="form-control" id="leaveMessage" rows="4" placeholder="{username} has left the server. We now have {memberCount} members."><%= settings?.leave?.message || '**{username}** has left the server. We now have **{memberCount}** members.' %></textarea>
+                    </div>
+                    
+                    <!-- Preview -->
+                    <div class="preview-embed" style="border-left-color: #ED4245;">
+                        <div class="embed-title" id="previewLeaveTitle">Goodbye!</div>
+                        <div class="embed-description" id="previewLeaveMessage">**Username** has left the server. We now have **99** members.</div>
+                    </div>
+                </div>
+                
+                <!-- DM Welcome Message -->
+                <div class="card p-4 mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="mb-0"><i class="bi bi-envelope me-2 text-info"></i>DM Welcome Message</h5>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="dmEnabled" <%= settings?.welcome?.dmEnabled ? 'checked' : '' %>>
+                            <label class="form-check-label" for="dmEnabled">Enable</label>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">DM Message</label>
+                        <textarea class="form-control" id="dmMessage" rows="4" placeholder="Welcome to {server}! Please read our rules."><%= settings?.welcome?.dmMessage || 'Welcome to **{server}**! Please make sure to read our rules.' %></textarea>
+                    </div>
+                    
+                    <p class="text-muted small mb-0">
+                        <i class="bi bi-info-circle me-1"></i>
+                        Note: DMs may fail if the user has DMs disabled or has blocked the bot.
+                    </p>
+                </div>
+                
+                <!-- Save Button -->
+                <div class="d-flex justify-content-end gap-2">
+                    <button class="btn btn-outline-light" onclick="resetForm()">
+                        <i class="bi bi-arrow-counterclockwise me-2"></i>Reset
+                    </button>
+                    <button class="btn btn-primary" onclick="saveSettings()">
+                        <i class="bi bi-check-lg me-2"></i>Save Changes
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Toast Container -->
+    <div class="toast-container"></div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function insertVariable(fieldId, variable) {
+            const field = document.getElementById(fieldId);
+            const start = field.selectionStart;
+            const end = field.selectionEnd;
+            const text = field.value;
+            field.value = text.substring(0, start) + variable + text.substring(end);
+            field.focus();
+            field.setSelectionRange(start + variable.length, start + variable.length);
+            updatePreviews();
+        }
+        
+        function updatePreviews() {
+            const serverName = '<%= guild.name %>';
+            
+            // Welcome preview
+            let welcomeTitle = document.getElementById('welcomeTitle').value
+                .replace(/{server}/g, serverName)
+                .replace(/{user}/g, '@User')
+                .replace(/{username}/g, 'Username')
+                .replace(/{memberCount}/g, '100');
+            
+            let welcomeMsg = document.getElementById('welcomeMessage').value
+                .replace(/{server}/g, serverName)
+                .replace(/{user}/g, '@User')
+                .replace(/{username}/g, 'Username')
+                .replace(/{memberCount}/g, '100');
+            
+            document.getElementById('previewWelcomeTitle').textContent = welcomeTitle;
+            document.getElementById('previewWelcomeMessage').innerHTML = welcomeMsg.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            
+            // Leave preview
+            let leaveTitle = document.getElementById('leaveTitle').value
+                .replace(/{server}/g, serverName)
+                .replace(/{username}/g, 'Username')
+                .replace(/{memberCount}/g, '99');
+            
+            let leaveMsg = document.getElementById('leaveMessage').value
+                .replace(/{server}/g, serverName)
+                .replace(/{username}/g, 'Username')
+                .replace(/{memberCount}/g, '99');
+            
+            document.getElementById('previewLeaveTitle').textContent = leaveTitle;
+            document.getElementById('previewLeaveMessage').innerHTML = leaveMsg.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+        }
+        
+        // Update previews on input
+        document.querySelectorAll('input, textarea').forEach(el => {
+            el.addEventListener('input', updatePreviews);
+        });
+        
+        function showToast(message, type = 'success') {
+            const container = document.querySelector('.toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast align-items-center text-white bg-${type === 'success' ? 'success' : 'danger'} border-0 show`;
+            toast.innerHTML = `
+                <div class="d-flex">
+                    <div class="toast-body">${message}</div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                </div>
+            `;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 5000);
+        }
+        
+        async function saveSettings() {
+            const data = {
+                welcome: {
+                    enabled: document.getElementById('welcomeEnabled').checked,
+                    channelId: document.getElementById('welcomeChannel').value,
+                    title: document.getElementById('welcomeTitle').value,
+                    message: document.getElementById('welcomeMessage').value,
+                    embedColor: document.getElementById('welcomeColor').value,
+                    thumbnail: document.getElementById('welcomeThumbnail').value,
+                    image: document.getElementById('welcomeImage').value,
+                    dmEnabled: document.getElementById('dmEnabled').checked,
+                    dmMessage: document.getElementById('dmMessage').value
+                },
+                leave: {
+                    enabled: document.getElementById('leaveEnabled').checked,
+                    channelId: document.getElementById('leaveChannel').value,
+                    title: document.getElementById('leaveTitle').value,
+                    message: document.getElementById('leaveMessage').value,
+                    embedColor: document.getElementById('leaveColor').value
+                }
+            };
+            
+            try {
+                const response = await fetch('/api/guild/<%= guild.id %>/welcome', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                
+                if (response.ok) {
+                    showToast('Settings saved successfully!', 'success');
+                } else {
+                    showToast('Failed to save settings', 'error');
+                }
+            } catch (err) {
+                showToast('An error occurred', 'error');
+            }
+        }
+        
+        function resetForm() {
+            if (confirm('Are you sure you want to reset all changes?')) {
+                location.reload();
+            }
+        }
+        
+        // Initial preview update
+        updatePreviews();
+    </script>
+</body>
+</html>

@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auto-Moderation - <%= guild.name %></title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #5865F2;
+            --secondary: #4752C4;
+            --dark: #23272A;
+            --darker: #2C2F33;
+            --light: #99AAB5;
+        }
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            color: #fff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .navbar {
+            background: rgba(35, 39, 42, 0.95) !important;
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .sidebar {
+            background: rgba(44, 47, 51, 0.7);
+            border-radius: 16px;
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 20px;
+        }
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            color: var(--light);
+            text-decoration: none;
+            border-radius: 8px;
+            margin: 4px 8px;
+            transition: all 0.2s;
+        }
+        .sidebar-link:hover, .sidebar-link.active {
+            background: var(--primary);
+            color: #fff;
+        }
+        .sidebar-link i {
+            margin-right: 12px;
+            font-size: 1.2rem;
+        }
+        .card {
+            background: rgba(44, 47, 51, 0.7);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 16px;
+            backdrop-filter: blur(10px);
+        }
+        .form-control, .form-select {
+            background: rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: #fff;
+            border-radius: 8px;
+        }
+        .form-control:focus, .form-select:focus {
+            background: rgba(0,0,0,0.4);
+            border-color: var(--primary);
+            color: #fff;
+            box-shadow: 0 0 0 0.25rem rgba(88, 101, 242, 0.25);
+        }
+        .form-select option {
+            background: var(--darker);
+        }
+        .form-check-input {
+            background-color: rgba(0,0,0,0.3);
+            border-color: rgba(255,255,255,0.2);
+        }
+        .form-check-input:checked {
+            background-color: var(--primary);
+            border-color: var(--primary);
+        }
+        .btn-primary {
+            background: var(--primary);
+            border: none;
+            border-radius: 8px;
+        }
+        .btn-primary:hover {
+            background: var(--secondary);
+        }
+        .avatar-sm {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+        }
+        .dropdown-menu {
+            background: var(--darker);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .dropdown-item {
+            color: #fff;
+        }
+        .dropdown-item:hover {
+            background: var(--primary);
+        }
+        .automod-card {
+            transition: all 0.2s;
+        }
+        .automod-card:hover {
+            border-color: var(--primary);
+        }
+        .automod-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+        .tag-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 10px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 8px;
+            min-height: 50px;
+        }
+        .tag {
+            background: var(--primary);
+            color: #fff;
+            padding: 4px 12px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.875rem;
+        }
+        .tag .remove {
+            cursor: pointer;
+            opacity: 0.7;
+        }
+        .tag .remove:hover {
+            opacity: 1;
+        }
+        .action-select {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .action-btn {
+            padding: 8px 16px;
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 8px;
+            background: transparent;
+            color: var(--light);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .action-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+        .action-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #fff;
+        }
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+        }
+    </style>
+</head>
+<body>
+    <%- include('../partials/navbar') %>
+    
+    <div class="container-fluid py-4">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-3 col-lg-2">
+                <div class="sidebar py-3">
+                    <div class="px-3 mb-3">
+                        <h6 class="text-muted text-uppercase small">Server Settings</h6>
+                    </div>
+                    <a href="/dashboard/<%= guild.id %>" class="sidebar-link">
+                        <i class="bi bi-house"></i> Overview
+                    </a>
+                    <a href="/dashboard/<%= guild.id %>/general" class="sidebar-link">
+                        <i class="bi bi-gear"></i> General
+                    </a>
+                    <a href="/dashboard/<%= guild.id %>/welcome" class="sidebar-link">
+                        <i class="bi bi-door-open"></i> Welcome
+                    </a>
+                    <a href="/dashboard/<%= guild.id %>/logging" class="sidebar-link">
+                        <i class="bi bi-journal-text"></i> Logging
+                    </a>
+                    <a href="/dashboard/<%= guild.id %>/automod" class="sidebar-link active">
+                        <i class="bi bi-shield-check"></i> Auto-Mod
+                    </a>
+                    <a href="/dashboard/<%= guild.id %>/tickets" class="sidebar-link">
+                        <i class="bi bi-ticket"></i> Tickets
+                    </a>
+                    <a href="/dashboard/<%= guild.id %>/music" class="sidebar-link">
+                        <i class="bi bi-music-note"></i> Music
+                    </a>
+                    <a href="/dashboard/<%= guild.id %>/roles" class="sidebar-link">
+                        <i class="bi bi-person-badge"></i> Roles
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Main Content -->
+            <div class="col-md-9 col-lg-10">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h2><i class="bi bi-shield-check me-2"></i>Auto-Moderation</h2>
+                        <p class="text-muted mb-0">Configure automatic moderation for <%= guild.name %></p>
+                    </div>
+                    <a href="/dashboard/<%= guild.id %>" class="btn btn-outline-light">
+                        <i class="bi bi-arrow-left me-2"></i>Back
+                    </a>
+                </div>
+                
+                <!-- Master Toggle -->
+                <div class="card p-4 mb-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="mb-1">Auto-Moderation System</h5>
+                            <p class="text-muted mb-0">Enable or disable all auto-moderation features</p>
+                        </div>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="automodEnabled" style="width: 3rem; height: 1.5rem;" <%= settings?.automod?.enabled ? 'checked' : '' %>>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <!-- Anti-Spam -->
+                    <div class="col-md-6 mb-4">
+                        <div class="card automod-card h-100 p-4">
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="automod-icon bg-danger bg-opacity-25 text-danger me-3">
+                                    <i class="bi bi-speedometer2"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-0">Anti-Spam</h6>
+                                    <small class="text-muted">Prevent message spam</small>
+                                </div>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="antiSpamEnabled" <%= settings?.automod?.antiSpam?.enabled ? 'checked' : '' %>>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label small">Max Messages</label>
+                                <input type="number" class="form-control form-control-sm" id="antiSpamMax" value="<%= settings?.automod?.antiSpam?.maxMessages || 5 %>" min="2" max="20">
+                                <small class="text-muted">Messages within the time window</small>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label small">Time Window (seconds)</label>
+                                <input type="number" class="form-control form-control-sm" id="antiSpamTime" value="<%= settings?.automod?.antiSpam?.timeWindow || 5 %>" min="1" max="60">
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label small">Action</label>
+                                <div class="action-select">
+                                    <button type="button" class="action-btn <%= settings?.automod?.antiSpam?.action === 'warn' ? 'active' : '' %>" data-action="warn" data-target="antiSpamAction">Warn</button>
+                                    <button type="button" class="action-btn <%= settings?.automod?.antiSpam?.action === 'mute' ? 'active' : '' %>" data-action="mute" data-target="antiSpamAction">Mute</button>
+                                    <button type="button" class="action-btn <%= settings?.automod?.antiSpam?.action === 'kick' ? 'active' : '' %>" data-action="kick" data-target="antiSpamAction">Kick</button>
+                                    <button type="button" class="action-btn <%= settings?.automod?.antiSpam?.action === 'ban' ? 'active' : '' %>" data-action="ban" data-target="antiSpamAction">Ban</button>
+                                </div>
+                                <input type="hidden" id="antiSpamAction" value="<%= settings?.automod?.antiSpam?.action || 'warn' %>">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Anti-Link -->
+                    <div class="col-md-6 mb-4">
+                        <div class="card automod-card h-100 p-4">
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="automod-icon bg-warning bg-opacity-25 text-warning me-3">
+                                    <i class="bi bi-link-45deg"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-0">Anti-Link</h6>
+                                    <small class="text-muted">Block external links</small>
+                                </div>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="antiLinkEnabled" <%= settings?.automod?.antiLink?.enabled ? 'checked' : '' %>>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label small">Action</label>
+                                <div class="action-select">
+                                    <button type="button" class="action-btn <%= settings?.automod?.antiLink?.action === 'delete' ? 'active' : '' %>" data-action="delete" data-target="antiLinkAction">Delete</button>
+                                    <button type="button" class="action-btn <%= settings?.automod?.antiLink?.action === 'warn' ? 'active' : '' %>" data-action="warn" data-target="antiLinkAction">Warn</button>
+                                    <button type="button" class="action-btn <%= settings?.automod?.antiLink?.action === 'mute' ? 'active' : '' %>" data-action="mute" data-target="antiLinkAction">Mute</button>
+                                </div>
+                                <input type="hidden" id="antiLinkAction" value="<%= settings?.automod?.antiLink?.action || 'delete' %>">
+                            </div>
+                            
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="checkbox" id="allowDiscordLinks" <%= settings?.automod?.antiLink?.allowDiscord ? 'checked' : '' %>>
+                                <label class="form-check-label small" for="allowDiscordLinks">Allow Discord links (except invites)</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="allowImages" <%= settings?.automod?.antiLink?.allowImages ? 'checked' : '' %>>
+                                <label class="form-check-label small" for="allowImages">Allow image links</label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Anti-Invite -->
+                    <div class="col-md-6 mb-4">
+                        <div class="card automod-card h-100 p-4">
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="automod-icon bg-info bg-opacity-25 text-info me-3">
+                                    <i class="bi bi-envelope-x"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-0">Anti-Invite</h6>
+                                    <small class="text-muted">Block Discord invites</small>
+                                </div>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="antiInviteEnabled" <%= settings?.automod?.antiInvite?.enabled ? 'checked' : '' %>>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label small">Action</label>
+                                <div class="action-select">
+                                    <button type="button" class="action-btn <%= settings?.automod?.antiInvite?.action === 'delete' ? 'active' : '' %>" data-action="delete" data-target="antiInviteAction">Delete</button>
+                                    <button type="button" class="action-btn <%= settings?.automod?.antiInvite?.action === 'warn' ? 'active' : '' %>" data-action="warn" data-target="antiInviteAction">Warn</button>
+                                    <button type="button" class="action-btn <%= settings?.automod?.antiInvite?.action === 'mute' ? 'active' : '' %>" data-action="mute" data-target="antiInviteAction">Mute</button>
+                                    <button type="button" class="action-btn <%= settings?.automod?.antiInvite?.action === 'ban' ? 'active' : '' %>" data-action="ban" data-target="antiInviteAction">Ban</button>
+                                </div>
+                                <input type="hidden" id="antiInviteAction" value="<%= settings?.automod?.antiInvite?.action || 'delete' %>">
+                            </div>
+                            
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="allowOwnInvites" <%= settings?.automod?.antiInvite?.allowOwn ? 'checked' : '' %>>
+                                <label class="form-check-label small" for="allowOwnInvites">Allow invites to this server</label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Anti-Caps -->
+                    <div class="col-md-6 mb-4">
+                        <div class="card automod-card h-100 p-4">
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="automod-icon bg-success bg-opacity-25 text-success me-3">
+                                    <i class="bi bi-fonts"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-0">Anti-Caps</h6>
+                                    <small class="text-muted">Limit excessive caps</small>
+                                </div>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="antiCapsEnabled" <%= settings?.automod?.antiCaps?.enabled ? 'checked' : '' %>>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label small">Caps Percentage Threshold</label>
+                                <input type="range" class="form-range" id="capsThreshold" min="50" max="100" value="<%= settings?.automod?.antiCaps?.threshold || 70 %>">
+                                <small class="text-muted">Trigger at <span id="capsThresholdValue"><%= settings?.automod?.antiCaps?.threshold || 70 %></span>% caps</small>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label small">Minimum Message Length</label>
+                                <input type="number" class="form-control form-control-sm" id="capsMinLength" value="<%= settings?.automod?.antiCaps?.minLength || 10 %>" min="5" max="100">
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label small">Action</label>
+                                <div class="action-select">
+                                    <button type="button" class="action-btn <%= settings?.automod?.antiCaps?.action === 'delete' ? 'active' : '' %>" data-action="delete" data-target="antiCapsAction">Delete</button>
+                                    <button type="button" class="action-btn <%= settings?.automod?.antiCaps?.action === 'warn' ? 'active' : '' %>" data-action="warn" data-target="antiCapsAction">Warn</button>
+                                </div>
+                                <input type="hidden" id="antiCapsAction" value="<%= settings?.automod?.antiCaps?.action || 'delete' %>">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Bad Words Filter -->
+                    <div class="col-12 mb-4">
+                        <div class="card automod-card p-4">
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="automod-icon bg-primary bg-opacity-25 text-primary me-3">
+                                    <i class="bi bi-chat-square-x"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-0">Bad Words Filter</h6>
+                                    <small class="text-muted">Block specific words and phrases</small>
+                                </div>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="badWordsEnabled" <%= settings?.automod?.badWords?.enabled ? 'checked' : '' %>>
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-8 mb-3">
+                                    <label class="form-label small">Blocked Words</label>
+                                    <div class="input-group">
+                                        <input type="text" class="form-control" id="newBadWord" placeholder="Enter a word to block">
+                                        <button class="btn btn-primary" type="button" onclick="addBadWord()">Add</button>
+                                    </div>
+                                    <div class="tag-container mt-2" id="badWordsList">
+                                        <% if (settings?.automod?.badWords?.words) { %>
+                                            <% settings.automod.badWords.words.forEach(word => { %>
+                                                <span class="tag">
+                                                    <%= word %>
+                                                    <span class="remove" onclick="removeBadWord(this, '<%= word %>')">×</span>
+                                                </span>
+                                            <% }); %>
+                                        <% } %>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small">Action</label>
+                                    <div class="action-select">
+                                        <button type="button" class="action-btn <%= settings?.automod?.badWords?.action === 'delete' ? 'active' : '' %>" data-action="delete" data-target="badWordsAction">Delete</button>
+                                        <button type="button" class="action-btn <%= settings?.automod?.badWords?.action === 'warn' ? 'active' : '' %>" data-action="warn" data-target="badWordsAction">Warn</button>
+                                        <button type="button" class="action-btn <%= settings?.automod?.badWords?.action === 'mute' ? 'active' : '' %>" data-action="mute" data-target="badWordsAction">Mute</button>
+                                    </div>
+                                    <input type="hidden" id="badWordsAction" value="<%= settings?.automod?.badWords?.action || 'delete' %>">
+                                    
+                                    <div class="form-check mt-3">
+                                        <input class="form-check-input" type="checkbox" id="badWordsWildcard" <%= settings?.automod?.badWords?.wildcard ? 'checked' : '' %>>
+                                        <label class="form-check-label small" for="badWordsWildcard">Match partial words</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Whitelisted Roles & Channels -->
+                    <div class="col-12 mb-4">
+                        <div class="card automod-card p-4">
+                            <h6 class="mb-3"><i class="bi bi-shield-check me-2"></i>Whitelist</h6>
+                            <p class="text-muted small">Roles and channels that bypass auto-moderation</p>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label small">Whitelisted Roles</label>
+                                    <select class="form-select" id="whitelistRole">
+                                        <option value="">Add a role...</option>
+                                        <% guild.roles.filter(r => r.id !== guild.id).forEach(role => { %>
+                                            <option value="<%= role.id %>"><%= role.name %></option>
+                                        <% }); %>
+                                    </select>
+                                    <div class="tag-container mt-2" id="whitelistRolesList">
+                                        <% if (settings?.automod?.whitelist?.roles) { %>
+                                            <% settings.automod.whitelist.roles.forEach(roleId => { %>
+                                                <% const role = guild.roles.find(r => r.id === roleId); %>
+                                                <% if (role) { %>
+                                                    <span class="tag">
+                                                        @<%= role.name %>
+                                                        <span class="remove" onclick="removeWhitelistRole(this, '<%= roleId %>')">×</span>
+                                                    </span>
+                                                <% } %>
+                                            <% }); %>
+                                        <% } %>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label small">Whitelisted Channels</label>
+                                    <select class="form-select" id="whitelistChannel">
+                                        <option value="">Add a channel...</option>
+                                        <% guild.channels.filter(c => c.type === 0).forEach(channel => { %>
+                                            <option value="<%= channel.id %>">#<%= channel.name %></option>
+                                        <% }); %>
+                                    </select>
+                                    <div class="tag-container mt-2" id="whitelistChannelsList">
+                                        <% if (settings?.automod?.whitelist?.channels) { %>
+                                            <% settings.automod.whitelist.channels.forEach(channelId => { %>
+                                                <% const channel = guild.channels.find(c => c.id === channelId); %>
+                                                <% if (channel) { %>
+                                                    <span class="tag">
+                                                        #<%= channel.name %>
+                                                        <span class="remove" onclick="removeWhitelistChannel(this, '<%= channelId %>')">×</span>
+                                                    </span>
+                                                <% } %>
+                                            <% }); %>
+                                        <% } %>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Save Button -->
+                <div class="d-flex justify-content-end gap-2">
+                    <button class="btn btn-outline-light" onclick="resetForm()">
+                        <i class="bi bi-arrow-counterclockwise me-2"></i>Reset
+                    </button>
+                    <button class="btn btn-primary" onclick="saveSettings()">
+                        <i class="bi bi-check-lg me-2"></i>Save Changes
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Toast Container -->
+    <div class="toast-container"></div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Bad words list
+        let badWords = <%= JSON.stringify(settings?.automod?.badWords?.words || []) %>;
+        let whitelistRoles = <%= JSON.stringify(settings?.automod?.whitelist?.roles || []) %>;
+        let whitelistChannels = <%= JSON.stringify(settings?.automod?.whitelist?.channels || []) %>;
+        
+        // Action button handlers
+        document.querySelectorAll('.action-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const target = this.dataset.target;
+                const action = this.dataset.action;
+                
+                // Remove active from siblings
+                this.parentNode.querySelectorAll('.action-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                
+                document.getElementById(target).value = action;
+            });
+        });
+        
+        // Caps threshold slider
+        document.getElementById('capsThreshold').addEventListener('input', function() {
+            document.getElementById('capsThresholdValue').textContent = this.value;
+        });
+        
+        function addBadWord() {
+            const input = document.getElementById('newBadWord');
+            const word = input.value.trim().toLowerCase();
+            
+            if (word && !badWords.includes(word)) {
+                badWords.push(word);
+                renderBadWords();
+                input.value = '';
+            }
+        }
+        
+        function removeBadWord(el, word) {
+            badWords = badWords.filter(w => w !== word);
+            el.parentElement.remove();
+        }
+        
+        function renderBadWords() {
+            const container = document.getElementById('badWordsList');
+            container.innerHTML = badWords.map(word => `
+                <span class="tag">
+                    ${word}
+                    <span class="remove" onclick="removeBadWord(this, '${word}')">×</span>
+                </span>
+            `).join('');
+        }
+        
+        // Whitelist handlers
+        document.getElementById('whitelistRole').addEventListener('change', function() {
+            if (this.value && !whitelistRoles.includes(this.value)) {
+                const roleName = this.options[this.selectedIndex].text;
+                whitelistRoles.push(this.value);
+                
+                const container = document.getElementById('whitelistRolesList');
+                container.innerHTML += `
+                    <span class="tag">
+                        @${roleName}
+                        <span class="remove" onclick="removeWhitelistRole(this, '${this.value}')">×</span>
+                    </span>
+                `;
+                this.value = '';
+            }
+        });
+        
+        document.getElementById('whitelistChannel').addEventListener('change', function() {
+            if (this.value && !whitelistChannels.includes(this.value)) {
+                const channelName = this.options[this.selectedIndex].text;
+                whitelistChannels.push(this.value);
+                
+                const container = document.getElementById('whitelistChannelsList');
+                container.innerHTML += `
+                    <span class="tag">
+                        ${channelName}
+                        <span class="remove" onclick="removeWhitelistChannel(this, '${this.value}')">×</span>
+                    </span>
+                `;
+                this.value = '';
+            }
+        });
+        
+        function removeWhitelistRole(el, roleId) {
+            whitelistRoles = whitelistRoles.filter(r => r !== roleId);
+            el.parentElement.remove();
+        }
+        
+        function removeWhitelistChannel(el, channelId) {
+            whitelistChannels = whitelistChannels.filter(c => c !== channelId);
+            el.parentElement.remove();
+        }
+        
+        function showToast(message, type = 'success') {
+            const container = document.querySelector('.toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast align-items-center text-white bg-${type === 'success' ? 'success' : 'danger'} border-0 show`;
+            toast.innerHTML = `
+                <div class="d-flex">
+                    <div class="toast-body">${message}</div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                </div>
+            `;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 5000);
+        }
+        
+        async function saveSettings() {
+            const data = {
+                automod: {
+                    enabled: document.getElementById('automodEnabled').checked,
+                    antiSpam: {
+                        enabled: document.getElementById('antiSpamEnabled').checked,
+                        maxMessages: parseInt(document.getElementById('antiSpamMax').value),
+                        timeWindow: parseInt(document.getElementById('antiSpamTime').value),
+                        action: document.getElementById('antiSpamAction').value
+                    },
+                    antiLink: {
+                        enabled: document.getElementById('antiLinkEnabled').checked,
+                        action: document.getElementById('antiLinkAction').value,
+                        allowDiscord: document.getElementById('allowDiscordLinks').checked,
+                        allowImages: document.getElementById('allowImages').checked
+                    },
+                    antiInvite: {
+                        enabled: document.getElementById('antiInviteEnabled').checked,
+                        action: document.getElementById('antiInviteAction').value,
+                        allowOwn: document.getElementById('allowOwnInvites').checked
+                    },
+                    antiCaps: {
+                        enabled: document.getElementById('antiCapsEnabled').checked,
+                        threshold: parseInt(document.getElementById('capsThreshold').value),
+                        minLength: parseInt(document.getElementById('capsMinLength').value),
+                        action: document.getElementById('antiCapsAction').value
+                    },
+                    badWords: {
+                        enabled: document.getElementById('badWordsEnabled').checked,
+                        words: badWords,
+                        action: document.getElementById('badWordsAction').value,
+                        wildcard: document.getElementById('badWordsWildcard').checked
+                    },
+                    whitelist: {
+                        roles: whitelistRoles,
+                        channels: whitelistChannels
+                    }
+                }
+            };
+            
+            try {
+                const response = await fetch('/api/guild/<%= guild.id %>/automod', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                
+                if (response.ok) {
+                    showToast('Auto-mod settings saved!', 'success');
+                } else {
+                    showToast('Failed to save settings', 'error');
+                }
+            } catch (err) {
+                showToast('An error occurred', 'error');
+            }
+        }
+        
+        function resetForm() {
+            if (confirm('Are you sure you want to reset all changes?')) {
+                location.reload();
+            }
+        }
+        
+        // Enter key for bad words
+        document.getElementById('newBadWord').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                addBadWord();
+            }
+        });
+    </script>
+</body>
+</html>

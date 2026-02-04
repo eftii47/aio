@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ticket Settings - <%= guild.name %></title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root { --primary: #5865F2; --secondary: #4752C4; --dark: #23272A; --darker: #2C2F33; --light: #99AAB5; }
+        body { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); min-height: 100vh; color: #fff; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .navbar { background: rgba(35, 39, 42, 0.95) !important; backdrop-filter: blur(10px); border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .sidebar { background: rgba(44, 47, 51, 0.7); border-radius: 16px; backdrop-filter: blur(10px); position: sticky; top: 20px; }
+        .sidebar-link { display: flex; align-items: center; padding: 12px 20px; color: var(--light); text-decoration: none; border-radius: 8px; margin: 4px 8px; transition: all 0.2s; }
+        .sidebar-link:hover, .sidebar-link.active { background: var(--primary); color: #fff; }
+        .sidebar-link i { margin-right: 12px; font-size: 1.2rem; }
+        .card { background: rgba(44, 47, 51, 0.7); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; backdrop-filter: blur(10px); }
+        .form-control, .form-select { background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); color: #fff; border-radius: 8px; }
+        .form-control:focus, .form-select:focus { background: rgba(0,0,0,0.4); border-color: var(--primary); color: #fff; box-shadow: 0 0 0 0.25rem rgba(88, 101, 242, 0.25); }
+        .form-select option { background: var(--darker); }
+        .form-check-input { background-color: rgba(0,0,0,0.3); border-color: rgba(255,255,255,0.2); }
+        .form-check-input:checked { background-color: var(--primary); border-color: var(--primary); }
+        .btn-primary { background: var(--primary); border: none; border-radius: 8px; }
+        .btn-primary:hover { background: var(--secondary); }
+        .avatar-sm { width: 32px; height: 32px; border-radius: 50%; }
+        .dropdown-menu { background: var(--darker); border: 1px solid rgba(255,255,255,0.1); }
+        .dropdown-item { color: #fff; }
+        .dropdown-item:hover { background: var(--primary); }
+        .toast-container { position: fixed; top: 20px; right: 20px; z-index: 9999; }
+        .preview-embed { background: #2f3136; border-left: 4px solid var(--primary); border-radius: 4px; padding: 16px; }
+        .tag { background: var(--primary); color: #fff; padding: 4px 12px; border-radius: 16px; display: inline-flex; align-items: center; gap: 8px; font-size: 0.875rem; margin: 4px; }
+        .tag .remove { cursor: pointer; opacity: 0.7; }
+        .tag .remove:hover { opacity: 1; }
+    </style>
+</head>
+<body>
+    <%- include('../partials/navbar') %>
+    
+    <div class="container-fluid py-4">
+        <div class="row">
+            <div class="col-md-3 col-lg-2">
+                <div class="sidebar py-3">
+                    <div class="px-3 mb-3"><h6 class="text-muted text-uppercase small">Server Settings</h6></div>
+                    <a href="/dashboard/<%= guild.id %>" class="sidebar-link"><i class="bi bi-house"></i> Overview</a>
+                    <a href="/dashboard/<%= guild.id %>/general" class="sidebar-link"><i class="bi bi-gear"></i> General</a>
+                    <a href="/dashboard/<%= guild.id %>/welcome" class="sidebar-link"><i class="bi bi-door-open"></i> Welcome</a>
+                    <a href="/dashboard/<%= guild.id %>/logging" class="sidebar-link"><i class="bi bi-journal-text"></i> Logging</a>
+                    <a href="/dashboard/<%= guild.id %>/automod" class="sidebar-link"><i class="bi bi-shield-check"></i> Auto-Mod</a>
+                    <a href="/dashboard/<%= guild.id %>/tickets" class="sidebar-link active"><i class="bi bi-ticket"></i> Tickets</a>
+                    <a href="/dashboard/<%= guild.id %>/music" class="sidebar-link"><i class="bi bi-music-note"></i> Music</a>
+                    <a href="/dashboard/<%= guild.id %>/roles" class="sidebar-link"><i class="bi bi-person-badge"></i> Roles</a>
+                </div>
+            </div>
+            
+            <div class="col-md-9 col-lg-10">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h2><i class="bi bi-ticket me-2"></i>Ticket Settings</h2>
+                        <p class="text-muted mb-0">Configure the ticket system for <%= guild.name %></p>
+                    </div>
+                    <a href="/dashboard/<%= guild.id %>" class="btn btn-outline-light"><i class="bi bi-arrow-left me-2"></i>Back</a>
+                </div>
+                
+                <!-- Enable Tickets -->
+                <div class="card p-4 mb-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="mb-1">Ticket System</h5>
+                            <p class="text-muted mb-0">Enable or disable the ticket system</p>
+                        </div>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="ticketsEnabled" style="width: 3rem; height: 1.5rem;" <%= settings?.tickets?.enabled ? 'checked' : '' %>>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Ticket Configuration -->
+                <div class="card p-4 mb-4">
+                    <h5 class="mb-4"><i class="bi bi-gear me-2"></i>Configuration</h5>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Ticket Category</label>
+                            <select class="form-select" id="ticketCategory">
+                                <option value="">Select a category</option>
+                                <% guild.channels.filter(c => c.type === 4).forEach(channel => { %>
+                                    <option value="<%= channel.id %>" <%= settings?.tickets?.categoryId === channel.id ? 'selected' : '' %>><%= channel.name %></option>
+                                <% }); %>
+                            </select>
+                            <small class="text-muted">Category where tickets will be created</small>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Transcript Channel</label>
+                            <select class="form-select" id="transcriptChannel">
+                                <option value="">None</option>
+                                <% guild.channels.filter(c => c.type === 0).forEach(channel => { %>
+                                    <option value="<%= channel.id %>" <%= settings?.tickets?.transcriptChannelId === channel.id ? 'selected' : '' %>>#<%= channel.name %></option>
+                                <% }); %>
+                            </select>
+                            <small class="text-muted">Channel for ticket transcripts</small>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Log Channel</label>
+                            <select class="form-select" id="ticketLogChannel">
+                                <option value="">None</option>
+                                <% guild.channels.filter(c => c.type === 0).forEach(channel => { %>
+                                    <option value="<%= channel.id %>" <%= settings?.tickets?.logChannelId === channel.id ? 'selected' : '' %>>#<%= channel.name %></option>
+                                <% }); %>
+                            </select>
+                            <small class="text-muted">Channel for ticket logs</small>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Max Open Tickets per User</label>
+                            <input type="number" class="form-control" id="maxTickets" value="<%= settings?.tickets?.maxTickets || 1 %>" min="1" max="10">
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Support Roles</label>
+                        <select class="form-select" id="supportRoleSelect">
+                            <option value="">Add a support role...</option>
+                            <% guild.roles.filter(r => r.id !== guild.id).forEach(role => { %>
+                                <option value="<%= role.id %>"><%= role.name %></option>
+                            <% }); %>
+                        </select>
+                        <div class="d-flex flex-wrap mt-2" id="supportRolesList">
+                            <% if (settings?.tickets?.supportRoles) { %>
+                                <% settings.tickets.supportRoles.forEach(roleId => { %>
+                                    <% const role = guild.roles.find(r => r.id === roleId); %>
+                                    <% if (role) { %>
+                                        <span class="tag">@<%= role.name %><span class="remove" onclick="removeSupportRole(this, '<%= roleId %>')">×</span></span>
+                                    <% } %>
+                                <% }); %>
+                            <% } %>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Ticket Panel -->
+                <div class="card p-4 mb-4">
+                    <h5 class="mb-4"><i class="bi bi-card-text me-2"></i>Ticket Panel</h5>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Panel Title</label>
+                            <input type="text" class="form-control" id="panelTitle" value="<%= settings?.tickets?.panelTitle || 'Support Tickets' %>">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Embed Color</label>
+                            <input type="color" class="form-control form-control-color w-100" id="panelColor" value="<%= settings?.tickets?.panelColor || '#5865F2' %>">
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Panel Description</label>
+                        <textarea class="form-control" id="panelDescription" rows="3"><%= settings?.tickets?.panelDescription || 'Click the button below to create a support ticket.' %></textarea>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Button Text</label>
+                            <input type="text" class="form-control" id="buttonText" value="<%= settings?.tickets?.buttonText || '📩 Create Ticket' %>">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Button Style</label>
+                            <select class="form-select" id="buttonStyle">
+                                <option value="Primary" <%= settings?.tickets?.buttonStyle === 'Primary' ? 'selected' : '' %>>Blue (Primary)</option>
+                                <option value="Secondary" <%= settings?.tickets?.buttonStyle === 'Secondary' ? 'selected' : '' %>>Gray (Secondary)</option>
+                                <option value="Success" <%= settings?.tickets?.buttonStyle === 'Success' ? 'selected' : '' %>>Green (Success)</option>
+                                <option value="Danger" <%= settings?.tickets?.buttonStyle === 'Danger' ? 'selected' : '' %>>Red (Danger)</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- Preview -->
+                    <label class="form-label">Preview</label>
+                    <div class="preview-embed" id="panelPreview">
+                        <div class="fw-bold" id="previewTitle">Support Tickets</div>
+                        <div class="text-muted mt-2" id="previewDescription">Click the button below to create a support ticket.</div>
+                    </div>
+                </div>
+                
+                <!-- Ticket Messages -->
+                <div class="card p-4 mb-4">
+                    <h5 class="mb-4"><i class="bi bi-chat-left-text me-2"></i>Messages</h5>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Welcome Message</label>
+                        <textarea class="form-control" id="welcomeMessage" rows="3" placeholder="Thanks for creating a ticket! Support will be with you shortly."><%= settings?.tickets?.welcomeMessage || 'Thanks for creating a ticket, {user}! Our support team will be with you shortly.' %></textarea>
+                        <small class="text-muted">Variables: {user}, {username}, {server}, {ticketId}</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Close Message</label>
+                        <textarea class="form-control" id="closeMessage" rows="2"><%= settings?.tickets?.closeMessage || 'This ticket has been closed by {user}.' %></textarea>
+                    </div>
+                </div>
+                
+                <!-- Additional Settings -->
+                <div class="card p-4 mb-4">
+                    <h5 class="mb-4"><i class="bi bi-sliders me-2"></i>Additional Settings</h5>
+                    
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" type="checkbox" id="dmOnClose" <%= settings?.tickets?.dmOnClose ? 'checked' : '' %>>
+                        <label class="form-check-label" for="dmOnClose">DM user when ticket is closed</label>
+                    </div>
+                    
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" type="checkbox" id="autoTranscript" <%= settings?.tickets?.autoTranscript !== false ? 'checked' : '' %>>
+                        <label class="form-check-label" for="autoTranscript">Automatically create transcript on close</label>
+                    </div>
+                    
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" type="checkbox" id="claimEnabled" <%= settings?.tickets?.claimEnabled !== false ? 'checked' : '' %>>
+                        <label class="form-check-label" for="claimEnabled">Allow ticket claiming</label>
+                    </div>
+                    
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" type="checkbox" id="reopenEnabled" <%= settings?.tickets?.reopenEnabled ? 'checked' : '' %>>
+                        <label class="form-check-label" for="reopenEnabled">Allow ticket reopening</label>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Auto-Close After (hours)</label>
+                            <input type="number" class="form-control" id="autoClose" value="<%= settings?.tickets?.autoClose || 0 %>" min="0" max="168">
+                            <small class="text-muted">Set to 0 to disable auto-close</small>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Ticket Naming Format</label>
+                            <select class="form-select" id="namingFormat">
+                                <option value="ticket-{number}" <%= settings?.tickets?.namingFormat === 'ticket-{number}' ? 'selected' : '' %>>ticket-0001</option>
+                                <option value="ticket-{username}" <%= settings?.tickets?.namingFormat === 'ticket-{username}' ? 'selected' : '' %>>ticket-username</option>
+                                <option value="{username}-{number}" <%= settings?.tickets?.namingFormat === '{username}-{number}' ? 'selected' : '' %>>username-0001</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Deploy Panel -->
+                <div class="card p-4 mb-4">
+                    <h5 class="mb-3"><i class="bi bi-send me-2"></i>Deploy Ticket Panel</h5>
+                    <p class="text-muted">Send the ticket panel to a channel</p>
+                    <div class="row">
+                        <div class="col-md-8">
+                            <select class="form-select" id="deployChannel">
+                                <option value="">Select a channel...</option>
+                                <% guild.channels.filter(c => c.type === 0).forEach(channel => { %>
+                                    <option value="<%= channel.id %>">#<%= channel.name %></option>
+                                <% }); %>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <button class="btn btn-success w-100" onclick="deployPanel()"><i class="bi bi-send me-2"></i>Deploy Panel</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Save Button -->
+                <div class="d-flex justify-content-end gap-2">
+                    <button class="btn btn-outline-light" onclick="location.reload()"><i class="bi bi-arrow-counterclockwise me-2"></i>Reset</button>
+                    <button class="btn btn-primary" onclick="saveSettings()"><i class="bi bi-check-lg me-2"></i>Save Changes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="toast-container"></div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let supportRoles = <%= JSON.stringify(settings?.tickets?.supportRoles || []) %>;
+        
+        document.getElementById('supportRoleSelect').addEventListener('change', function() {
+            if (this.value && !supportRoles.includes(this.value)) {
+                const roleName = this.options[this.selectedIndex].text;
+                supportRoles.push(this.value);
+                document.getElementById('supportRolesList').innerHTML += `<span class="tag">@${roleName}<span class="remove" onclick="removeSupportRole(this, '${this.value}')">×</span></span>`;
+            }
+            this.value = '';
+        });
+        
+        function removeSupportRole(el, roleId) {
+            supportRoles = supportRoles.filter(r => r !== roleId);
+            el.parentElement.remove();
+        }
+        
+        // Update preview
+        ['panelTitle', 'panelDescription', 'panelColor'].forEach(id => {
+            document.getElementById(id).addEventListener('input', updatePreview);
+        });
+        
+        function updatePreview() {
+            document.getElementById('previewTitle').textContent = document.getElementById('panelTitle').value;
+            document.getElementById('previewDescription').textContent = document.getElementById('panelDescription').value;
+            document.querySelector('.preview-embed').style.borderLeftColor = document.getElementById('panelColor').value;
+        }
+        
+        function showToast(message, type = 'success') {
+            const container = document.querySelector('.toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast align-items-center text-white bg-${type === 'success' ? 'success' : 'danger'} border-0 show`;
+            toast.innerHTML = `<div class="d-flex"><div class="toast-body">${message}</div><button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button></div>`;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 5000);
+        }
+        
+        async function saveSettings() {
+            const data = {
+                tickets: {
+                    enabled: document.getElementById('ticketsEnabled').checked,
+                    categoryId: document.getElementById('ticketCategory').value,
+                    transcriptChannelId: document.getElementById('transcriptChannel').value,
+                    logChannelId: document.getElementById('ticketLogChannel').value,
+                    maxTickets: parseInt(document.getElementById('maxTickets').value),
+                    supportRoles: supportRoles,
+                    panelTitle: document.getElementById('panelTitle').value,
+                    panelColor: document.getElementById('panelColor').value,
+                    panelDescription: document.getElementById('panelDescription').value,
+                    buttonText: document.getElementById('buttonText').value,
+                    buttonStyle: document.getElementById('buttonStyle').value,
+                    welcomeMessage: document.getElementById('welcomeMessage').value,
+                    closeMessage: document.getElementById('closeMessage').value,
+                    dmOnClose: document.getElementById('dmOnClose').checked,
+                    autoTranscript: document.getElementById('autoTranscript').checked,
+                    claimEnabled: document.getElementById('claimEnabled').checked,
+                    reopenEnabled: document.getElementById('reopenEnabled').checked,
+                    autoClose: parseInt(document.getElementById('autoClose').value),
+                    namingFormat: document.getElementById('namingFormat').value
+                }
+            };
+            
+            try {
+                const response = await fetch('/api/guild/<%= guild.id %>/tickets', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                
+                if (response.ok) showToast('Ticket settings saved!', 'success');
+                else showToast('Failed to save settings', 'error');
+            } catch (err) {
+                showToast('An error occurred', 'error');
+            }
+        }
+        
+        async function deployPanel() {
+            const channelId = document.getElementById('deployChannel').value;
+            if (!channelId) { showToast('Please select a channel', 'error'); return; }
+            
+            try {
+                const response = await fetch('/api/guild/<%= guild.id %>/tickets/deploy', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ channelId })
+                });
+                
+                if (response.ok) showToast('Ticket panel deployed!', 'success');
+                else showToast('Failed to deploy panel', 'error');
+            } catch (err) {
+                showToast('An error occurred', 'error');
+            }
+        }
+    </script>
+</body>
+</html>

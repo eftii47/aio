@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Logging Settings - <%= guild.name %></title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #5865F2;
+            --secondary: #4752C4;
+            --dark: #23272A;
+            --darker: #2C2F33;
+            --light: #99AAB5;
+        }
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            color: #fff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .navbar {
+            background: rgba(35, 39, 42, 0.95) !important;
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .sidebar {
+            background: rgba(44, 47, 51, 0.7);
+            border-radius: 16px;
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 20px;
+        }
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            color: var(--light);
+            text-decoration: none;
+            border-radius: 8px;
+            margin: 4px 8px;
+            transition: all 0.2s;
+        }
+        .sidebar-link:hover, .sidebar-link.active {
+            background: var(--primary);
+            color: #fff;
+        }
+        .sidebar-link i {
+            margin-right: 12px;
+            font-size: 1.2rem;
+        }
+        .card {
+            background: rgba(44, 47, 51, 0.7);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 16px;
+            backdrop-filter: blur(10px);
+        }
+        .form-control, .form-select {
+            background: rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: #fff;
+            border-radius: 8px;
+        }
+        .form-control:focus, .form-select:focus {
+            background: rgba(0,0,0,0.4);
+            border-color: var(--primary);
+            color: #fff;
+            box-shadow: 0 0 0 0.25rem rgba(88, 101, 242, 0.25);
+        }
+        .form-select option {
+            background: var(--darker);
+        }
+        .form-check-input {
+            background-color: rgba(0,0,0,0.3);
+            border-color: rgba(255,255,255,0.2);
+        }
+        .form-check-input:checked {
+            background-color: var(--primary);
+            border-color: var(--primary);
+        }
+        .btn-primary {
+            background: var(--primary);
+            border: none;
+            border-radius: 8px;
+        }
+        .btn-primary:hover {
+            background: var(--secondary);
+        }
+        .avatar-sm {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+        }
+        .dropdown-menu {
+            background: var(--darker);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .dropdown-item {
+            color: #fff;
+        }
+        .dropdown-item:hover {
+            background: var(--primary);
+        }
+        .log-card {
+            transition: all 0.2s;
+        }
+        .log-card:hover {
+            border-color: var(--primary);
+        }
+        .log-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+        }
+    </style>
+</head>
+<body>
+    <%- include('../partials/navbar') %>
+    
+    <div class="container-fluid py-4">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-3 col-lg-2">
+                <div class="sidebar py-3">
+                    <div class="px-3 mb-3">
+                        <h6 class="text-muted text-uppercase small">Server Settings</h6>
+                    </div>
+                    <a href="/dashboard/<%= guild.id %>" class="sidebar-link">
+                        <i class="bi bi-house"></i> Overview
+                    </a>
+                    <a href="/dashboard/<%= guild.id %>/general" class="sidebar-link">
+                        <i class="bi bi-gear"></i> General
+                    </a>
+                    <a href="/dashboard/<%= guild.id %>/welcome" class="sidebar-link">
+                        <i class="bi bi-door-open"></i> Welcome
+                    </a>
+                    <a href="/dashboard/<%= guild.id %>/logging" class="sidebar-link active">
+                        <i class="bi bi-journal-text"></i> Logging
+                    </a>
+                    <a href="/dashboard/<%= guild.id %>/automod" class="sidebar-link">
+                        <i class="bi bi-shield-check"></i> Auto-Mod
+                    </a>
+                    <a href="/dashboard/<%= guild.id %>/tickets" class="sidebar-link">
+                        <i class="bi bi-ticket"></i> Tickets
+                    </a>
+                    <a href="/dashboard/<%= guild.id %>/music" class="sidebar-link">
+                        <i class="bi bi-music-note"></i> Music
+                    </a>
+                    <a href="/dashboard/<%= guild.id %>/roles" class="sidebar-link">
+                        <i class="bi bi-person-badge"></i> Roles
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Main Content -->
+            <div class="col-md-9 col-lg-10">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h2><i class="bi bi-journal-text me-2"></i>Logging Settings</h2>
+                        <p class="text-muted mb-0">Configure server logging for <%= guild.name %></p>
+                    </div>
+                    <a href="/dashboard/<%= guild.id %>" class="btn btn-outline-light">
+                        <i class="bi bi-arrow-left me-2"></i>Back
+                    </a>
+                </div>
+                
+                <!-- Master Log Channel -->
+                <div class="card p-4 mb-4">
+                    <h5 class="mb-3"><i class="bi bi-broadcast me-2"></i>Master Log Channel</h5>
+                    <p class="text-muted">Set a default channel for all logs. Individual log types can override this.</p>
+                    <select class="form-select" id="masterLogChannel" style="max-width: 300px;">
+                        <option value="">Select a channel</option>
+                        <% guild.channels.filter(c => c.type === 0).forEach(channel => { %>
+                            <option value="<%= channel.id %>" <%= settings?.logs?.channelId === channel.id ? 'selected' : '' %>>#<%= channel.name %></option>
+                        <% }); %>
+                    </select>
+                </div>
+                
+                <!-- Log Categories -->
+                <div class="row">
+                    <!-- Message Logs -->
+                    <div class="col-md-6 mb-4">
+                        <div class="card log-card h-100 p-4">
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="log-icon bg-primary bg-opacity-25 text-primary me-3">
+                                    <i class="bi bi-chat-dots"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-0">Message Logs</h6>
+                                    <small class="text-muted">Edited & deleted messages</small>
+                                </div>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input log-toggle" type="checkbox" id="messageLogsEnabled" data-type="message" <%= settings?.logs?.message?.enabled ? 'checked' : '' %>>
+                                </div>
+                            </div>
+                            <select class="form-select form-select-sm" id="messageLogsChannel">
+                                <option value="">Use master channel</option>
+                                <% guild.channels.filter(c => c.type === 0).forEach(channel => { %>
+                                    <option value="<%= channel.id %>" <%= settings?.logs?.message?.channelId === channel.id ? 'selected' : '' %>>#<%= channel.name %></option>
+                                <% }); %>
+                            </select>
+                            <div class="mt-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="logMessageDelete" <%= settings?.logs?.message?.delete !== false ? 'checked' : '' %>>
+                                    <label class="form-check-label small" for="logMessageDelete">Message Delete</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="logMessageEdit" <%= settings?.logs?.message?.edit !== false ? 'checked' : '' %>>
+                                    <label class="form-check-label small" for="logMessageEdit">Message Edit</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="logMessageBulk" <%= settings?.logs?.message?.bulk !== false ? 'checked' : '' %>>
+                                    <label class="form-check-label small" for="logMessageBulk">Bulk Delete</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Member Logs -->
+                    <div class="col-md-6 mb-4">
+                        <div class="card log-card h-100 p-4">
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="log-icon bg-success bg-opacity-25 text-success me-3">
+                                    <i class="bi bi-people"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-0">Member Logs</h6>
+                                    <small class="text-muted">Join, leave, updates</small>
+                                </div>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input log-toggle" type="checkbox" id="memberLogsEnabled" data-type="member" <%= settings?.logs?.member?.enabled ? 'checked' : '' %>>
+                                </div>
+                            </div>
+                            <select class="form-select form-select-sm" id="memberLogsChannel">
+                                <option value="">Use master channel</option>
+                                <% guild.channels.filter(c => c.type === 0).forEach(channel => { %>
+                                    <option value="<%= channel.id %>" <%= settings?.logs?.member?.channelId === channel.id ? 'selected' : '' %>>#<%= channel.name %></option>
+                                <% }); %>
+                            </select>
+                            <div class="mt-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="logMemberJoin" <%= settings?.logs?.member?.join !== false ? 'checked' : '' %>>
+                                    <label class="form-check-label small" for="logMemberJoin">Member Join</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="logMemberLeave" <%= settings?.logs?.member?.leave !== false ? 'checked' : '' %>>
+                                    <label class="form-check-label small" for="logMemberLeave">Member Leave</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="logMemberUpdate" <%= settings?.logs?.member?.update !== false ? 'checked' : '' %>>
+                                    <label class="form-check-label small" for="logMemberUpdate">Member Update</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Moderation Logs -->
+                    <div class="col-md-6 mb-4">
+                        <div class="card log-card h-100 p-4">
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="log-icon bg-danger bg-opacity-25 text-danger me-3">
+                                    <i class="bi bi-shield-exclamation"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-0">Moderation Logs</h6>
+                                    <small class="text-muted">Bans, kicks, mutes, warns</small>
+                                </div>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input log-toggle" type="checkbox" id="modLogsEnabled" data-type="moderation" <%= settings?.logs?.moderation?.enabled ? 'checked' : '' %>>
+                                </div>
+                            </div>
+                            <select class="form-select form-select-sm" id="modLogsChannel">
+                                <option value="">Use master channel</option>
+                                <% guild.channels.filter(c => c.type === 0).forEach(channel => { %>
+                                    <option value="<%= channel.id %>" <%= settings?.logs?.moderation?.channelId === channel.id ? 'selected' : '' %>>#<%= channel.name %></option>
+                                <% }); %>
+                            </select>
+                            <div class="mt-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="logModBan" <%= settings?.logs?.moderation?.ban !== false ? 'checked' : '' %>>
+                                    <label class="form-check-label small" for="logModBan">Ban/Unban</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="logModKick" <%= settings?.logs?.moderation?.kick !== false ? 'checked' : '' %>>
+                                    <label class="form-check-label small" for="logModKick">Kick</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="logModMute" <%= settings?.logs?.moderation?.mute !== false ? 'checked' : '' %>>
+                                    <label class="form-check-label small" for="logModMute">Mute/Unmute</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="logModWarn" <%= settings?.logs?.moderation?.warn !== false ? 'checked' : '' %>>
+                                    <label class="form-check-label small" for="logModWarn">Warnings</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Server Logs -->
+                    <div class="col-md-6 mb-4">
+                        <div class="card log-card h-100 p-4">
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="log-icon bg-warning bg-opacity-25 text-warning me-3">
+                                    <i class="bi bi-server"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-0">Server Logs</h6>
+                                    <small class="text-muted">Server changes</small>
+                                </div>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input log-toggle" type="checkbox" id="serverLogsEnabled" data-type="server" <%= settings?.logs?.server?.enabled ? 'checked' : '' %>>
+                                </div>
+                            </div>
+                            <select class="form-select form-select-sm" id="serverLogsChannel">
+                                <option value="">Use master channel</option>
+                                <% guild.channels.filter(c => c.type === 0).forEach(channel => { %>
+                                    <option value="<%= channel.id %>" <%= settings?.logs?.server?.channelId === channel.id ? 'selected' : '' %>>#<%= channel.name %></option>
+                                <% }); %>
+                            </select>
+                            <div class="mt-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="logServerUpdate" <%= settings?.logs?.server?.update !== false ? 'checked' : '' %>>
+                                    <label class="form-check-label small" for="logServerUpdate">Server Update</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="logServerEmoji" <%= settings?.logs?.server?.emoji !== false ? 'checked' : '' %>>
+                                    <label class="form-check-label small" for="logServerEmoji">Emoji Changes</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Role Logs -->
+                    <div class="col-md-6 mb-4">
+                        <div class="card log-card h-100 p-4">
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="log-icon bg-info bg-opacity-25 text-info me-3">
+                                    <i class="bi bi-person-badge"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-0">Role Logs</h6>
+                                    <small class="text-muted">Role changes</small>
+                                </div>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input log-toggle" type="checkbox" id="roleLogsEnabled" data-type="role" <%= settings?.logs?.role?.enabled ? 'checked' : '' %>>
+                                </div>
+                            </div>
+                            <select class="form-select form-select-sm" id="roleLogsChannel">
+                                <option value="">Use master channel</option>
+                                <% guild.channels.filter(c => c.type === 0).forEach(channel => { %>
+                                    <option value="<%= channel.id %>" <%= settings?.logs?.role?.channelId === channel.id ? 'selected' : '' %>>#<%= channel.name %></option>
+                                <% }); %>
+                            </select>
+                            <div class="mt-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="logRoleCreate" <%= settings?.logs?.role?.create !== false ? 'checked' : '' %>>
+                                    <label class="form-check-label small" for="logRoleCreate">Role Create</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="logRoleDelete" <%= settings?.logs?.role?.delete !== false ? 'checked' : '' %>>
+                                    <label class="form-check-label small" for="logRoleDelete">Role Delete</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="logRoleUpdate" <%= settings?.logs?.role?.update !== false ? 'checked' : '' %>>
+                                    <label class="form-check-label small" for="logRoleUpdate">Role Update</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Channel Logs -->
+                    <div class="col-md-6 mb-4">
+                        <div class="card log-card h-100 p-4">
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="log-icon bg-secondary bg-opacity-25 text-secondary me-3">
+                                    <i class="bi bi-hash"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-0">Channel Logs</h6>
+                                    <small class="text-muted">Channel changes</small>
+                                </div>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input log-toggle" type="checkbox" id="channelLogsEnabled" data-type="channel" <%= settings?.logs?.channel?.enabled ? 'checked' : '' %>>
+                                </div>
+                            </div>
+                            <select class="form-select form-select-sm" id="channelLogsChannel">
+                                <option value="">Use master channel</option>
+                                <% guild.channels.filter(c => c.type === 0).forEach(channel => { %>
+                                    <option value="<%= channel.id %>" <%= settings?.logs?.channel?.channelId === channel.id ? 'selected' : '' %>>#<%= channel.name %></option>
+                                <% }); %>
+                            </select>
+                            <div class="mt-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="logChannelCreate" <%= settings?.logs?.channel?.create !== false ? 'checked' : '' %>>
+                                    <label class="form-check-label small" for="logChannelCreate">Channel Create</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="logChannelDelete" <%= settings?.logs?.channel?.delete !== false ? 'checked' : '' %>>
+                                    <label class="form-check-label small" for="logChannelDelete">Channel Delete</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="logChannelUpdate" <%= settings?.logs?.channel?.update !== false ? 'checked' : '' %>>
+                                    <label class="form-check-label small" for="logChannelUpdate">Channel Update</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Voice Logs -->
+                    <div class="col-md-6 mb-4">
+                        <div class="card log-card h-100 p-4">
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="log-icon" style="background: rgba(153, 102, 255, 0.25); color: #9966ff;">
+                                    <i class="bi bi-mic"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-0">Voice Logs</h6>
+                                    <small class="text-muted">Voice activity</small>
+                                </div>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input log-toggle" type="checkbox" id="voiceLogsEnabled" data-type="voice" <%= settings?.logs?.voice?.enabled ? 'checked' : '' %>>
+                                </div>
+                            </div>
+                            <select class="form-select form-select-sm" id="voiceLogsChannel">
+                                <option value="">Use master channel</option>
+                                <% guild.channels.filter(c => c.type === 0).forEach(channel => { %>
+                                    <option value="<%= channel.id %>" <%= settings?.logs?.voice?.channelId === channel.id ? 'selected' : '' %>>#<%= channel.name %></option>
+                                <% }); %>
+                            </select>
+                            <div class="mt-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="logVoiceJoin" <%= settings?.logs?.voice?.join !== false ? 'checked' : '' %>>
+                                    <label class="form-check-label small" for="logVoiceJoin">Voice Join</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="logVoiceLeave" <%= settings?.logs?.voice?.leave !== false ? 'checked' : '' %>>
+                                    <label class="form-check-label small" for="logVoiceLeave">Voice Leave</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="logVoiceMove" <%= settings?.logs?.voice?.move !== false ? 'checked' : '' %>>
+                                    <label class="form-check-label small" for="logVoiceMove">Voice Move</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Invite Logs -->
+                    <div class="col-md-6 mb-4">
+                        <div class="card log-card h-100 p-4">
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="log-icon" style="background: rgba(255, 153, 102, 0.25); color: #ff9966;">
+                                    <i class="bi bi-link-45deg"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-0">Invite Logs</h6>
+                                    <small class="text-muted">Invite tracking</small>
+                                </div>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input log-toggle" type="checkbox" id="inviteLogsEnabled" data-type="invite" <%= settings?.logs?.invite?.enabled ? 'checked' : '' %>>
+                                </div>
+                            </div>
+                            <select class="form-select form-select-sm" id="inviteLogsChannel">
+                                <option value="">Use master channel</option>
+                                <% guild.channels.filter(c => c.type === 0).forEach(channel => { %>
+                                    <option value="<%= channel.id %>" <%= settings?.logs?.invite?.channelId === channel.id ? 'selected' : '' %>>#<%= channel.name %></option>
+                                <% }); %>
+                            </select>
+                            <div class="mt-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="logInviteCreate" <%= settings?.logs?.invite?.create !== false ? 'checked' : '' %>>
+                                    <label class="form-check-label small" for="logInviteCreate">Invite Create</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="logInviteDelete" <%= settings?.logs?.invite?.delete !== false ? 'checked' : '' %>>
+                                    <label class="form-check-label small" for="logInviteDelete">Invite Delete</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Save Button -->
+                <div class="d-flex justify-content-end gap-2">
+                    <button class="btn btn-outline-light" onclick="resetForm()">
+                        <i class="bi bi-arrow-counterclockwise me-2"></i>Reset
+                    </button>
+                    <button class="btn btn-primary" onclick="saveSettings()">
+                        <i class="bi bi-check-lg me-2"></i>Save Changes
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Toast Container -->
+    <div class="toast-container"></div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function showToast(message, type = 'success') {
+            const container = document.querySelector('.toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast align-items-center text-white bg-${type === 'success' ? 'success' : 'danger'} border-0 show`;
+            toast.innerHTML = `
+                <div class="d-flex">
+                    <div class="toast-body">${message}</div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                </div>
+            `;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 5000);
+        }
+        
+        async function saveSettings() {
+            const data = {
+                logs: {
+                    channelId: document.getElementById('masterLogChannel').value,
+                    message: {
+                        enabled: document.getElementById('messageLogsEnabled').checked,
+                        channelId: document.getElementById('messageLogsChannel').value,
+                        delete: document.getElementById('logMessageDelete').checked,
+                        edit: document.getElementById('logMessageEdit').checked,
+                        bulk: document.getElementById('logMessageBulk').checked
+                    },
+                    member: {
+                        enabled: document.getElementById('memberLogsEnabled').checked,
+                        channelId: document.getElementById('memberLogsChannel').value,
+                        join: document.getElementById('logMemberJoin').checked,
+                        leave: document.getElementById('logMemberLeave').checked,
+                        update: document.getElementById('logMemberUpdate').checked
+                    },
+                    moderation: {
+                        enabled: document.getElementById('modLogsEnabled').checked,
+                        channelId: document.getElementById('modLogsChannel').value,
+                        ban: document.getElementById('logModBan').checked,
+                        kick: document.getElementById('logModKick').checked,
+                        mute: document.getElementById('logModMute').checked,
+                        warn: document.getElementById('logModWarn').checked
+                    },
+                    server: {
+                        enabled: document.getElementById('serverLogsEnabled').checked,
+                        channelId: document.getElementById('serverLogsChannel').value,
+                        update: document.getElementById('logServerUpdate').checked,
+                        emoji: document.getElementById('logServerEmoji').checked
+                    },
+                    role: {
+                        enabled: document.getElementById('roleLogsEnabled').checked,
+                        channelId: document.getElementById('roleLogsChannel').value,
+                        create: document.getElementById('logRoleCreate').checked,
+                        delete: document.getElementById('logRoleDelete').checked,
+                        update: document.getElementById('logRoleUpdate').checked
+                    },
+                    channel: {
+                        enabled: document.getElementById('channelLogsEnabled').checked,
+                        channelId: document.getElementById('channelLogsChannel').value,
+                        create: document.getElementById('logChannelCreate').checked,
+                        delete: document.getElementById('logChannelDelete').checked,
+                        update: document.getElementById('logChannelUpdate').checked
+                    },
+                    voice: {
+                        enabled: document.getElementById('voiceLogsEnabled').checked,
+                        channelId: document.getElementById('voiceLogsChannel').value,
+                        join: document.getElementById('logVoiceJoin').checked,
+                        leave: document.getElementById('logVoiceLeave').checked,
+                        move: document.getElementById('logVoiceMove').checked
+                    },
+                    invite: {
+                        enabled: document.getElementById('inviteLogsEnabled').checked,
+                        channelId: document.getElementById('inviteLogsChannel').value,
+                        create: document.getElementById('logInviteCreate').checked,
+                        delete: document.getElementById('logInviteDelete').checked
+                    }
+                }
+            };
+            
+            try {
+                const response = await fetch('/api/guild/<%= guild.id %>/logging', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                
+                if (response.ok) {
+                    showToast('Logging settings saved!', 'success');
+                } else {
+                    showToast('Failed to save settings', 'error');
+                }
+            } catch (err) {
+                showToast('An error occurred', 'error');
+            }
+        }
+        
+        function resetForm() {
+            if (confirm('Are you sure you want to reset all changes?')) {
+                location.reload();
+            }
+        }
+    </script>
+</body>
+</html>

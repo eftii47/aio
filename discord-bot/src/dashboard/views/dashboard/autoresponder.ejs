@@ -1,0 +1,405 @@
+<%- include('../partials/navbar') %>
+
+<div class="container-fluid py-4">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 col-lg-2">
+            <div class="card bg-dark">
+                <div class="card-body p-2">
+                    <div class="d-flex align-items-center mb-3 p-2">
+                        <% if (guild.icon) { %>
+                            <img src="https://cdn.discordapp.com/icons/<%= guild.id %>/<%= guild.icon %>.png" class="rounded-circle me-2" width="40" height="40">
+                        <% } else { %>
+                            <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center me-2" style="width: 40px; height: 40px;">
+                                <span><%= guild.name.charAt(0) %></span>
+                            </div>
+                        <% } %>
+                        <span class="text-truncate fw-bold"><%= guild.name %></span>
+                    </div>
+                    <hr class="my-2">
+                    <nav class="nav flex-column">
+                        <a class="nav-link" href="/dashboard/<%= guild.id %>"><i class="fas fa-home me-2"></i>Overview</a>
+                        <a class="nav-link" href="/dashboard/<%= guild.id %>/general"><i class="fas fa-cog me-2"></i>General</a>
+                        <a class="nav-link" href="/dashboard/<%= guild.id %>/welcome"><i class="fas fa-door-open me-2"></i>Welcome</a>
+                        <a class="nav-link" href="/dashboard/<%= guild.id %>/logging"><i class="fas fa-clipboard-list me-2"></i>Logging</a>
+                        <a class="nav-link" href="/dashboard/<%= guild.id %>/automod"><i class="fas fa-shield-alt me-2"></i>AutoMod</a>
+                        <a class="nav-link active" href="/dashboard/<%= guild.id %>/autoresponder"><i class="fas fa-reply me-2"></i>Auto-Responder</a>
+                        <a class="nav-link" href="/dashboard/<%= guild.id %>/autoreact"><i class="fas fa-smile me-2"></i>Auto-React</a>
+                        <a class="nav-link" href="/dashboard/<%= guild.id %>/tickets"><i class="fas fa-ticket-alt me-2"></i>Tickets</a>
+                        <a class="nav-link" href="/dashboard/<%= guild.id %>/music"><i class="fas fa-music me-2"></i>Music</a>
+                        <a class="nav-link" href="/dashboard/<%= guild.id %>/roles"><i class="fas fa-user-tag me-2"></i>Roles</a>
+                    </nav>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-md-9 col-lg-10">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-reply me-2"></i>Auto-Responder</h2>
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" id="autoresponderEnabled" style="width: 3rem; height: 1.5rem;">
+                    <label class="form-check-label ms-2" for="autoresponderEnabled">Enable Auto-Responder</label>
+                </div>
+            </div>
+
+            <!-- Info Card -->
+            <div class="alert alert-info mb-4">
+                <i class="fas fa-info-circle me-2"></i>
+                Auto-responder automatically replies to messages containing specific trigger words or phrases. You can set up to 50 custom responses.
+            </div>
+
+            <div class="row">
+                <!-- Add New Response -->
+                <div class="col-lg-5">
+                    <div class="card bg-dark mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-plus me-2"></i>Add Response</h5>
+                        </div>
+                        <div class="card-body">
+                            <form id="addResponseForm">
+                                <div class="mb-3">
+                                    <label class="form-label">Trigger Word/Phrase</label>
+                                    <input type="text" class="form-control" id="triggerInput" placeholder="e.g., hello" maxlength="100" required>
+                                    <div class="form-text">The word or phrase that triggers the response</div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">Response Message</label>
+                                    <textarea class="form-control" id="responseInput" rows="4" placeholder="Hello there! How can I help you?" maxlength="2000" required></textarea>
+                                    <div class="form-text">The message the bot will send (<span id="charCount">0</span>/2000)</div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">Match Type</label>
+                                    <select class="form-select" id="matchTypeInput">
+                                        <option value="contains">Contains</option>
+                                        <option value="exact">Exact Match</option>
+                                        <option value="startswith">Starts With</option>
+                                        <option value="endswith">Ends With</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="row mb-3">
+                                    <div class="col-6">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="caseSensitive">
+                                            <label class="form-check-label" for="caseSensitive">Case Sensitive</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="embedResponse">
+                                            <label class="form-check-label" for="embedResponse">Send as Embed</label>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <button type="submit" class="btn btn-primary w-100">
+                                    <i class="fas fa-plus me-2"></i>Add Response
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    
+                    <!-- Variables -->
+                    <div class="card bg-dark">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-code me-2"></i>Available Variables</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-sm table-dark mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>Variable</th>
+                                            <th>Description</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr><td><code>{user}</code></td><td>Mention the user</td></tr>
+                                        <tr><td><code>{user.name}</code></td><td>User's display name</td></tr>
+                                        <tr><td><code>{user.tag}</code></td><td>User's tag</td></tr>
+                                        <tr><td><code>{server}</code></td><td>Server name</td></tr>
+                                        <tr><td><code>{channel}</code></td><td>Channel name</td></tr>
+                                        <tr><td><code>{members}</code></td><td>Member count</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Response List -->
+                <div class="col-lg-7">
+                    <div class="card bg-dark">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0"><i class="fas fa-list me-2"></i>Responses (<span id="responseCount">0</span>/50)</h5>
+                            <button class="btn btn-outline-danger btn-sm" id="clearAllBtn" disabled>
+                                <i class="fas fa-trash me-1"></i>Clear All
+                            </button>
+                        </div>
+                        <div class="card-body" style="max-height: 600px; overflow-y: auto;">
+                            <div id="responseList">
+                                <div class="text-center text-muted py-5" id="noResponses">
+                                    <i class="fas fa-inbox fa-3x mb-3"></i>
+                                    <p>No auto-responses configured</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Settings -->
+            <div class="card bg-dark mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-cog me-2"></i>Advanced Settings</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Ignored Channels</label>
+                                <select class="form-select" id="ignoredChannels" multiple>
+                                    <% channels.filter(c => c.type === 0).forEach(channel => { %>
+                                        <option value="<%= channel.id %>"># <%= channel.name %></option>
+                                    <% }); %>
+                                </select>
+                                <div class="form-text">Auto-responder won't work in these channels</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Ignored Roles</label>
+                                <select class="form-select" id="ignoredRoles" multiple>
+                                    <% roles.filter(r => r.id !== guild.id).forEach(role => { %>
+                                        <option value="<%= role.id %>"><%= role.name %></option>
+                                    <% }); %>
+                                </select>
+                                <div class="form-text">Users with these roles won't trigger responses</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label class="form-label">Cooldown (seconds)</label>
+                                <input type="number" class="form-control" id="cooldown" min="0" max="300" value="3">
+                                <div class="form-text">Delay between responses per user</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-check mt-4">
+                                <input class="form-check-input" type="checkbox" id="deleteOriginal">
+                                <label class="form-check-label" for="deleteOriginal">Delete original message</label>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-check mt-4">
+                                <input class="form-check-input" type="checkbox" id="replyToMessage" checked>
+                                <label class="form-check-label" for="replyToMessage">Reply to message</label>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="btn btn-success mt-3" id="saveSettings">
+                        <i class="fas fa-save me-2"></i>Save Settings
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('../partials/footer') %>
+
+<script>
+const guildId = '<%= guild.id %>';
+let responses = [];
+
+// Character counter
+document.getElementById('responseInput').addEventListener('input', function() {
+    document.getElementById('charCount').textContent = this.value.length;
+});
+
+// Load responses
+async function loadResponses() {
+    try {
+        const res = await fetch(`/api/guilds/${guildId}/autoresponder`);
+        const data = await res.json();
+        
+        document.getElementById('autoresponderEnabled').checked = data.enabled;
+        responses = data.responses || [];
+        
+        // Load settings
+        if (data.settings) {
+            document.getElementById('cooldown').value = data.settings.cooldown || 3;
+            document.getElementById('deleteOriginal').checked = data.settings.deleteOriginal || false;
+            document.getElementById('replyToMessage').checked = data.settings.replyToMessage !== false;
+        }
+        
+        renderResponses();
+    } catch (err) {
+        console.error('Failed to load responses:', err);
+    }
+}
+
+// Render responses
+function renderResponses() {
+    const container = document.getElementById('responseList');
+    const countSpan = document.getElementById('responseCount');
+    const noResponses = document.getElementById('noResponses');
+    const clearBtn = document.getElementById('clearAllBtn');
+    
+    countSpan.textContent = responses.length;
+    clearBtn.disabled = responses.length === 0;
+    
+    if (responses.length === 0) {
+        noResponses.style.display = 'block';
+        return;
+    }
+    
+    noResponses.style.display = 'none';
+    container.innerHTML = responses.map((r, i) => `
+        <div class="card bg-secondary mb-2">
+            <div class="card-body py-2 px-3">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div class="flex-grow-1">
+                        <div class="d-flex align-items-center mb-1">
+                            <span class="badge bg-primary me-2">${r.matchType || 'contains'}</span>
+                            <strong class="text-info">"${escapeHtml(r.trigger)}"</strong>
+                            ${r.caseSensitive ? '<span class="badge bg-warning ms-2">Case Sensitive</span>' : ''}
+                            ${r.embed ? '<span class="badge bg-info ms-2">Embed</span>' : ''}
+                        </div>
+                        <p class="mb-0 text-light small">${escapeHtml(r.response.substring(0, 100))}${r.response.length > 100 ? '...' : ''}</p>
+                    </div>
+                    <button class="btn btn-danger btn-sm ms-2" onclick="deleteResponse('${r._id || i}')">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+
+// Escape HTML
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+// Add response
+document.getElementById('addResponseForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    if (responses.length >= 50) {
+        alert('Maximum 50 responses reached!');
+        return;
+    }
+    
+    const trigger = document.getElementById('triggerInput').value.trim();
+    const response = document.getElementById('responseInput').value.trim();
+    const matchType = document.getElementById('matchTypeInput').value;
+    const caseSensitive = document.getElementById('caseSensitive').checked;
+    const embed = document.getElementById('embedResponse').checked;
+    
+    if (!trigger || !response) return;
+    
+    try {
+        const res = await fetch(`/api/guilds/${guildId}/autoresponder`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ trigger, response, matchType, caseSensitive, embed })
+        });
+        
+        if (res.ok) {
+            document.getElementById('triggerInput').value = '';
+            document.getElementById('responseInput').value = '';
+            document.getElementById('charCount').textContent = '0';
+            loadResponses();
+        } else {
+            const data = await res.json();
+            alert(data.error || 'Failed to add response');
+        }
+    } catch (err) {
+        alert('Failed to add response');
+    }
+});
+
+// Delete response
+async function deleteResponse(id) {
+    if (!confirm('Delete this response?')) return;
+    
+    try {
+        const res = await fetch(`/api/guilds/${guildId}/autoresponder/${id}`, {
+            method: 'DELETE'
+        });
+        
+        if (res.ok) {
+            loadResponses();
+        }
+    } catch (err) {
+        alert('Failed to delete response');
+    }
+}
+
+// Clear all
+document.getElementById('clearAllBtn').addEventListener('click', async function() {
+    if (!confirm('Are you sure you want to delete ALL responses?')) return;
+    
+    try {
+        const res = await fetch(`/api/guilds/${guildId}/autoresponder/clear`, {
+            method: 'DELETE'
+        });
+        
+        if (res.ok) {
+            loadResponses();
+        }
+    } catch (err) {
+        alert('Failed to clear responses');
+    }
+});
+
+// Toggle enabled
+document.getElementById('autoresponderEnabled').addEventListener('change', async function() {
+    try {
+        await fetch(`/api/guilds/${guildId}/autoresponder/toggle`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ enabled: this.checked })
+        });
+    } catch (err) {
+        alert('Failed to toggle auto-responder');
+        this.checked = !this.checked;
+    }
+});
+
+// Save settings
+document.getElementById('saveSettings').addEventListener('click', async function() {
+    const settings = {
+        cooldown: parseInt(document.getElementById('cooldown').value) || 3,
+        deleteOriginal: document.getElementById('deleteOriginal').checked,
+        replyToMessage: document.getElementById('replyToMessage').checked,
+        ignoredChannels: Array.from(document.getElementById('ignoredChannels').selectedOptions).map(o => o.value),
+        ignoredRoles: Array.from(document.getElementById('ignoredRoles').selectedOptions).map(o => o.value)
+    };
+    
+    try {
+        const res = await fetch(`/api/guilds/${guildId}/autoresponder/settings`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(settings)
+        });
+        
+        if (res.ok) {
+            alert('Settings saved!');
+        }
+    } catch (err) {
+        alert('Failed to save settings');
+    }
+});
+
+// Initialize
+loadResponses();
+</script>
